@@ -140,7 +140,7 @@ with tab1:
 with tab2:
     st.subheader("Nghe âm thanh và chọn hình đúng nhé!")
 st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
-    def tao_cau_hoi_nghe():
+def tao_cau_hoi_nghe():
         muc_tieu = df_loc.sample(1).iloc[0]
         sai = df[df["Tieng_Anh"] != muc_tieu["Tieng_Anh"]].sample(min(2, len(df) - 1))
         lua_chon = pd.concat([pd.DataFrame([muc_tieu]), sai]).sample(frac=1).to_dict("records")

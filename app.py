@@ -42,7 +42,19 @@ def khoi_tao_du_lieu():
 
 @st.cache_data
 def tao_am_thanh(van_ban, cham=False):
-    tts = gTTS(text=van_ban, lang="en", slow=cham)
+   @st.cache_data
+def tao_am_thanh(van_ban, giong="en-US-AnaNeural", cham=False):
+    toc_do = "-35%" if cham else "+0%"
+    
+    async def _chay_tts():
+        communicate = edge_tts.Communicate(van_ban, giong, rate=toc_do)
+        audio_bytes = b""
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                audio_bytes += chunk["data"]
+        return audio_bytes
+
+    return asyncio.run(_chay_tts())
     fp = BytesIO()
     tts.write_to_fp(fp)
     fp.seek(0)

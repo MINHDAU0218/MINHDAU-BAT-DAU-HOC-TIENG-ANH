@@ -1,0 +1,225 @@
+import streamlit as st
+import pandas as pd
+import os
+import random
+from io import BytesIO
+from gtts import gTTS
+
+# Cấu hình trang web thân thiện cho trẻ 7 tuổi
+st.set_page_config(page_title="Bé Vui Học Tiếng Anh", page_icon="🦁", layout="centered")
+
+st.markdown("""
+<style>
+    .big-word { font-size: 48px !important; font-weight: bold; color: #FF6B6B; text-align: center; }
+    .emoji-box { font-size: 90px !important; text-align: center; line-height: 1.2; }
+    .meaning-text { font-size: 26px !important; color: #2B5876; text-align: center; font-weight: 600; }
+    .stButton>button { font-size: 20px !important; border-radius: 15px !important; padding: 12px 20px !important; }
+</style>
+""", unsafe_allow_html=True)
+
+EXCEL_FILE = "tu_vung_cho_be.xlsx"
+
+# Tự động tạo file từ vựng mẫu nếu chưa có (phụ huynh có thể mở file này để thêm từ mới)
+def khoi_tao_du_lieu():
+    if not os.path.exists(EXCEL_FILE):
+        data = [
+            {"Chu_de": "Con vật", "Tieng_Anh": "Cat", "Tieng_Viet": "Con mèo", "Bieu_tuong": "🐱", "Cau_mau": "It is a cute cat."},
+            {"Chu_de": "Con vật", "Tieng_Anh": "Dog", "Tieng_Viet": "Con chó", "Bieu_tuong": "🐶", "Cau_mau": "I love my dog."},
+            {"Chu_de": "Con vật", "Tieng_Anh": "Lion", "Tieng_Viet": "Sư tử", "Bieu_tuong": "🦁", "Cau_mau": "The lion is big."},
+            {"Chu_de": "Con vật", "Tieng_Anh": "Fish", "Tieng_Viet": "Con cá", "Bieu_tuong": "🐟", "Cau_mau": "A fish can swim."},
+            {"Chu_de": "Trái cây", "Tieng_Anh": "Apple", "Tieng_Viet": "Quả táo", "Bieu_tuong": "🍎", "Cau_mau": "I eat an apple."},
+            {"Chu_de": "Trái cây", "Tieng_Anh": "Banana", "Tieng_Viet": "Quả chuối", "Bieu_tuong": "🍌", "Cau_mau": "The banana is yellow."},
+            {"Chu_de": "Trái cây", "Tieng_Anh": "Orange", "Tieng_Viet": "Quả cam", "Bieu_tuong": "🍊", "Cau_mau": "I like orange juice."},
+            {"Chu_de": "Màu sắc", "Tieng_Anh": "Red", "Tieng_Viet": "Màu đỏ", "Bieu_tuong": "🔴", "Cau_mau": "My ball is red."},
+            {"Chu_de": "Màu sắc", "Tieng_Anh": "Blue", "Tieng_Viet": "Màu xanh dương", "Bieu_tuong": "🔵", "Cau_mau": "The sky is blue."},
+            {"Chu_de": "Màu sắc", "Tieng_Anh": "Yellow", "Tieng_Viet": "Màu vàng", "Bieu_tuong": "🟡", "Cau_mau": "The sun is yellow."},
+            {"Chu_de": "Số đếm", "Tieng_Anh": "One", "Tieng_Viet": "Số 1", "Bieu_tuong": "1️⃣", "Cau_mau": "I have one nose."},
+            {"Chu_de": "Số đếm", "Tieng_Anh": "Two", "Tieng_Viet": "Số 2", "Bieu_tuong": "2️⃣", "Cau_mau": "I have two eyes."},
+            {"Chu_de": "Số đếm", "Tieng_Anh": "Three", "Tieng_Viet": "Số 3", "Bieu_tuong": "3️⃣", "Cau_mau": "Three little pigs."},
+        ]
+        pd.DataFrame(data).to_excel(EXCEL_FILE, index=False)
+
+@st.cache_data
+def tao_am_thanh(van_ban, cham=False):
+    tts = gTTS(text=van_ban, lang="en", slow=cham)
+    fp = BytesIO()
+    tts.write_to_fp(fp)
+    fp.seek(0)
+    return fp.read()
+
+khoi_tao_du_lieu()
+df = pd.read_excel(EXCEL_FILE)
+
+# Khởi tạo trạng thái điểm số & thẻ học
+if "stars" not in st.session_state:
+    st.session_state.stars = 0
+if "card_idx" not in st.session_state:
+    st.session_state.card_idx = 0
+if "quiz_word" not in st.session_state:
+    st.session_state.quiz_word = None
+if "quiz_options" not in st.session_state:
+    st.session_state.quiz_options = []
+if "spell_word" not in st.session_state:
+    st.session_state.spell_word = None
+
+# Thanh tiêu đề & điểm thưởng
+col_title, col_star = st.columns([3, 1])
+with col_title:
+    st.title("🌈 Bé Vui Học Tiếng Anh")
+with col_star:
+    st.metric("Sao của bé", f"⭐ {st.session_state.stars}")
+
+# Chọn chủ đề ở thanh bên
+ds_chu_de = ["Tất cả"] + list(df["Chu_de"].unique())
+chu_de_chon = st.sidebar.selectbox("🎯 Chọn chủ đề học:", ds_chu_de)
+df_loc = df if chu_de_chon == "Tất cả" else df[df["Chu_de"] == chu_de_chon]
+df_loc = df_loc.reset_index(drop=True)
+
+tab1, tab2, tab3,tab4, = st.tabs(["🃏 1. Học Thẻ Từ", "🎧 2. Nghe & Chọn Hình", "🧩 3. Ghép Chữ Vui", "🎤 4. Bé Tập Nói"])
+
+# --- TAB 1: FLASHCARD NGHE ĐỌC ---
+with tab1:
+    if len(df_loc) > 0:
+        idx = st.session_state.card_idx % len(df_loc)
+        row = df_loc.iloc[idx]
+
+        st.markdown(f"<div class='emoji-box'>{row['Bieu_tuong']}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='big-word'>{row['Tieng_Anh']}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='meaning-text'>({row['Tieng_Viet']})</div>", unsafe_allow_html=True)
+        st.info(f"💬 Câu mẫu: **{row['Cau_mau']}**")
+
+        c1, c2 = st.columns(2)
+        with c1:
+            st.write("🔊 **Nghe từ vựng:**")
+            st.audio(tao_am_thanh(row["Tieng_Anh"]), format="audio/mp3")
+        with c2:
+            st.write("🐢 **Nghe đọc chậm:**")
+            st.audio(tao_am_thanh(row["Tieng_Anh"], cham=True), format="audio/mp3")
+
+        st.write("🗣️ **Nghe cả câu:**")
+        st.audio(tao_am_thanh(row["Cau_mau"]), format="audio/mp3")
+
+        nav1, nav2, nav3 = st.columns([1, 1, 1])
+        with nav1:
+            if st.button("⬅️ Từ trước", use_container_width=True):
+                st.session_state.card_idx = (idx - 1) % len(df_loc)
+                st.rerun()
+        with nav2:
+            if st.button("⭐ Con đã đọc!", use_container_width=True):
+                st.session_state.stars += 1
+                st.balloons()
+                st.rerun()
+        with nav3:
+            if st.button("Từ tiếp ➡️", use_container_width=True):
+                st.session_state.card_idx = (idx + 1) % len(df_loc)
+                st.rerun()
+
+# --- TAB 2: NGHE VÀ CHỌN ĐÁP ÁN ---
+with tab2:
+    st.subheader("Nghe âm thanh và chọn hình đúng nhé!")
+
+    def tao_cau_hoi_nghe():
+        muc_tieu = df_loc.sample(1).iloc[0]
+        sai = df[df["Tieng_Anh"] != muc_tieu["Tieng_Anh"]].sample(min(2, len(df) - 1))
+        lua_chon = pd.concat([pd.DataFrame([muc_tieu]), sai]).sample(frac=1).to_dict("records")
+        st.session_state.quiz_word = muc_tieu.to_dict()
+        st.session_state.quiz_options = lua_chon
+
+    if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
+        tao_cau_hoi_nghe()
+
+    qw = st.session_state.quiz_word
+    st.audio(tao_am_thanh(qw["Tieng_Anh"]), format="audio/mp3")
+
+    cols = st.columns(len(st.session_state.quiz_options))
+    for i, opt in enumerate(st.session_state.quiz_options):
+        with cols[i]:
+            if st.button(f"{opt['Bieu_tuong']}\n\n{opt['Tieng_Viet']}", key=f"opt_{i}", use_container_width=True):
+                if opt["Tieng_Anh"] == qw["Tieng_Anh"]:
+                    st.success(f"🎉 Chính xác! Đó là **{qw['Tieng_Anh']}** (+1 ⭐)")
+                    st.session_state.stars += 1
+                    st.balloons()
+                    tao_cau_hoi_nghe()
+                    st.rerun()
+                else:
+                    st.error("😅 Chưa đúng rồi, bé nghe lại và thử lại nhé!")
+
+# --- TAB 3: GHÉP CHỮ CÁI ĐƠN GIẢN ---
+with tab3:
+    st.subheader("Nhìn hình và ghép đúng từ tiếng Anh!")
+
+    if st.session_state.spell_word is None or st.button("🎲 Từ mới để ghép"):
+        st.session_state.spell_word = df_loc.sample(1).iloc[0].to_dict()
+
+    sw = st.session_state.spell_word
+    tu_chuan = sw["Tieng_Anh"].strip().upper()
+    chu_xao_tron = list(tu_chuan)
+    random.shuffle(chu_xao_tron)
+
+    st.markdown(f"<div class='emoji-box'>{sw['Bieu_tuong']}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='meaning-text'>Nghĩa là: {sw['Tieng_Viet']}</div>", unsafe_allow_html=True)
+    st.write(f"💡 Gợi ý các chữ cái: **{' - '.join(chu_xao_tron)}**")
+
+    if st.button("🔊 Nghe gợi ý phát âm"):
+        st.audio(tao_am_thanh(sw["Tieng_Anh"]), format="audio/mp3")
+
+    dap_an_be = st.text_input("Gõ từ tiếng Anh vào đây:", key="input_spell").strip().upper()
+    if st.button("✅ Kiểm tra đáp án"):
+        if dap_an_be == tu_chuan:
+            st.success(f"🏆 Tuyệt vời! Từ đúng là **{sw['Tieng_Anh']}** (+2 ⭐)")
+            st.session_state.stars += 2
+            st.balloons()
+            st.session_state.spell_word = None
+            st.rerun()
+        else:
+            st.warning("Gần đúng rồi! Bé nhìn lại gợi ý chữ cái ở trên nhé.")
+# --- TAB 4: LUYỆN NÓI QUA MICRO ---
+with tab4:
+    st.subheader("Nghe mẫu và bấm micro để đọc theo nhé!")
+
+    if "speak_idx" not in st.session_state:
+        st.session_state.speak_idx = 0
+
+    if len(df_loc) > 0:
+        s_idx = st.session_state.speak_idx % len(df_loc)
+        s_row = df_loc.iloc[s_idx]
+
+        st.markdown(f"<div class='emoji-box'>{s_row['Bieu_tuong']}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='big-word'>{s_row['Tieng_Anh']}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='meaning-text'>({s_row['Tieng_Viet']})</div>", unsafe_allow_html=True)
+
+        st.write("🔊 **Nghe giọng mẫu trước:**")
+        st.audio(tao_am_thanh(s_row["Tieng_Anh"]), format="audio/mp3")
+
+        # Nút thu âm tích hợp sẵn của Streamlit
+        audio_be_doc = st.audio_input("🎤 Bấm vào biểu tượng micro để đọc từ trên:")
+
+        if audio_be_doc is not None:
+            recognizer = sr.Recognizer()
+            try:
+                with sr.AudioFile(audio_be_doc) as source:
+                    audio_data = recognizer.record(source)
+                    van_ban_nghe_duoc = recognizer.recognize_google(audio_data, language="en-US")
+
+                chuan = s_row["Tieng_Anh"].strip().lower()
+                be_noi = van_ban_nghe_duoc.strip().lower()
+                diem = int(SequenceMatcher(None, chuan, be_noi).ratio() * 100)
+
+                st.write(f"🗣️ Máy nghe được bé đọc: **{van_ban_nghe_duoc}**")
+                st.progress(diem)
+
+                if diem >= 70:
+                    st.success(f"🌟 Giỏi quá! Bé đạt **{diem}/100 điểm** (+2 ⭐)")
+                    st.session_state.stars += 2
+                    st.balloons()
+                else:
+                    st.warning(f"💪 Bé đạt **{diem}/100 điểm**. Nghe lại mẫu và đọc rõ hơn một chút nhé!")
+
+            except sr.UnknownValueError:
+                st.error("😅 Máy chưa nghe rõ tiếng bé, bé ghé sát micro và đọc lại nhé!")
+            except Exception:
+                st.error("⚠️ Cần kết nối Internet để chấm điểm giọng nói.")
+
+        if st.button("➡️ Chuyển sang từ tiếp theo", use_container_width=True):
+            st.session_state.speak_idx = (s_idx + 1) % len(df_loc)
+            st.rerun()

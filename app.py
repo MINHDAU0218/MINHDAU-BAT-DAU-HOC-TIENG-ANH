@@ -139,6 +139,7 @@ with tab1:
 # --- TAB 2: NGHE VÀ CHỌN ĐÁP ÁN ---
 with tab2:
     st.subheader("Nghe âm thanh và chọn hình đúng nhé!")
+qw = st.session_state.quiz_word
 st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 def tao_cau_hoi_nghe():
         muc_tieu = df_loc.sample(1).iloc[0]

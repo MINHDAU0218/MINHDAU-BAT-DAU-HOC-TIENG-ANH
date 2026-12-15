@@ -3,7 +3,8 @@ import pandas as pd
 import os
 import random
 from io import BytesIO
-from gtts import gTTS
+import asyncio
+import edge_tts
 
 # Cấu hình trang web thân thiện cho trẻ 7 tuổi
 st.set_page_config(page_title="Bé Vui Học Tiếng Anh", page_icon="🦁", layout="centered")
@@ -72,6 +73,15 @@ with col_star:
 # Chọn chủ đề ở thanh bên
 ds_chu_de = ["Tất cả"] + list(df["Chu_de"].unique())
 chu_de_chon = st.sidebar.selectbox("🎯 Chọn chủ đề học:", ds_chu_de)
+# Chọn người phát âm
+ds_giong_doc = {
+    "👧 Bé gái Ana (Mỹ - Dễ thương)": "en-US-AnaNeural",
+    "👩 Cô giáo Aria (Mỹ - Ấm áp)": "en-US-AriaNeural",
+    "👨 Thầy giáo Christopher (Mỹ)": "en-US-ChristopherNeural",
+    "🇬🇧 Cô giáo Sonia (Anh - Chuẩn UK)": "en-GB-SoniaNeural"
+}
+ten_giong = st.sidebar.selectbox("🗣️ Chọn người đọc:", list(ds_giong_doc.keys()))
+ma_giong = ds_giong_doc[ten_giong]
 df_loc = df if chu_de_chon == "Tất cả" else df[df["Chu_de"] == chu_de_chon]
 df_loc = df_loc.reset_index(drop=True)
 

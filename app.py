@@ -139,7 +139,7 @@ with tab1:
 # --- TAB 2: NGHE VÀ CHỌN ĐÁP ÁN ---
 with tab2:
     st.subheader("Nghe âm thanh và chọn hình đúng nhé!")
-
+st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
     def tao_cau_hoi_nghe():
         muc_tieu = df_loc.sample(1).iloc[0]
         sai = df[df["Tieng_Anh"] != muc_tieu["Tieng_Anh"]].sample(min(2, len(df) - 1))
@@ -151,7 +151,7 @@ with tab2:
         tao_cau_hoi_nghe()
 
     qw = st.session_state.quiz_word
-    st.audio(tao_am_thanh(qw["Tieng_Anh"]), format="audio/mp3")
+   st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 
     cols = st.columns(len(st.session_state.quiz_options))
     for i, opt in enumerate(st.session_state.quiz_options):
@@ -183,7 +183,7 @@ with tab3:
     st.write(f"💡 Gợi ý các chữ cái: **{' - '.join(chu_xao_tron)}**")
 
     if st.button("🔊 Nghe gợi ý phát âm"):
-        st.audio(tao_am_thanh(sw["Tieng_Anh"]), format="audio/mp3")
+       st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 
     dap_an_be = st.text_input("Gõ từ tiếng Anh vào đây:", key="input_spell").strip().upper()
     if st.button("✅ Kiểm tra đáp án"):

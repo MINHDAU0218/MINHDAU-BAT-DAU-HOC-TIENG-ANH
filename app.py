@@ -147,7 +147,7 @@ def tao_cau_hoi_nghe():
         st.session_state.quiz_word = muc_tieu.to_dict()
         st.session_state.quiz_options = lua_chon
 
-    if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
+if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
         tao_cau_hoi_nghe()
 
     qw = st.session_state.quiz_word

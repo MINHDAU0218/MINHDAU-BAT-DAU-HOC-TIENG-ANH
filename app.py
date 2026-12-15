@@ -127,21 +127,12 @@ with tab1:
                 st.session_state.card_idx = (idx - 1) % len(df_loc)
                 st.rerun()
         with nav2:
-            if st.button("⭐ Con đã đọc!", use_container_width=True):
-                st.session_state.stars += 1
-                st.balloons()
-                st.rerun()
-        with nav3:
-            if st.button("Từ tiếp ➡️", use_container_width=True):
-                st.session_state.card_idx = (idx + 1) % len(df_loc)
-                st.rerun()
+    if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
+        tao_cau_hoi_nghe()
 
-# --- TAB 2: NGHE VÀ CHỌN ĐÁP ÁN ---
-with tab2:
-    st.subheader("Nghe âm thanh và chọn hình đúng nhé!")
-qw = st.session_state.quiz_word
-st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
-def tao_cau_hoi_nghe():
+    qw = st.session_state.quiz_word
+    if qw:
+        st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
         muc_tieu = df_loc.sample(1).iloc[0]
         sai = df[df["Tieng_Anh"] != muc_tieu["Tieng_Anh"]].sample(min(2, len(df) - 1))
         lua_chon = pd.concat([pd.DataFrame([muc_tieu]), sai]).sample(frac=1).to_dict("records")

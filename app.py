@@ -150,7 +150,7 @@ def tao_cau_hoi_nghe():
 if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
         tao_cau_hoi_nghe()
 
-    qw = st.session_state.quiz_word
+qw = st.session_state.quiz_word
    st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 
     cols = st.columns(len(st.session_state.quiz_options))

@@ -42,7 +42,7 @@ def khoi_tao_du_lieu():
 
 @st.cache_data
 def tao_am_thanh(van_ban, cham=False):
-   @st.cache_data
+@st.cache_data
 def tao_am_thanh(van_ban, giong="en-US-AnaNeural", cham=False):
     toc_do = "-35%" if cham else "+0%"
     

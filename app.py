@@ -153,7 +153,7 @@ if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác
 qw = st.session_state.quiz_word
 st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 
-    cols = st.columns(len(st.session_state.quiz_options))
+cols = st.columns(len(st.session_state.quiz_options))
     for i, opt in enumerate(st.session_state.quiz_options):
         with cols[i]:
             if st.button(f"{opt['Bieu_tuong']}\n\n{opt['Tieng_Viet']}", key=f"opt_{i}", use_container_width=True):

@@ -126,27 +126,25 @@ with tab1:
             if st.button("⬅️ Từ trước", use_container_width=True):
                 st.session_state.card_idx = (idx - 1) % len(df_loc)
                 st.rerun()
-        with nav2:
-    if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
-        tao_cau_hoi_nghe()
+with tab2:
+    st.subheader("Nghe âm thanh và chọn hình đúng nhé!")
 
-    qw = st.session_state.quiz_word
-    if qw:
-        st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
+    def tao_cau_hoi_nghe():
         muc_tieu = df_loc.sample(1).iloc[0]
         sai = df[df["Tieng_Anh"] != muc_tieu["Tieng_Anh"]].sample(min(2, len(df) - 1))
         lua_chon = pd.concat([pd.DataFrame([muc_tieu]), sai]).sample(frac=1).to_dict("records")
         st.session_state.quiz_word = muc_tieu.to_dict()
         st.session_state.quiz_options = lua_chon
 
-if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
+    if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
         tao_cau_hoi_nghe()
 
-qw = st.session_state.quiz_word
-st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
+    qw = st.session_state.quiz_word
+    if qw:
+        st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 
-cols = st.columns(len(st.session_state.quiz_options))
-for i, opt in enumerate(st.session_state.quiz_options):
+    cols = st.columns(len(st.session_state.quiz_options))
+    for i, opt in enumerate(st.session_state.quiz_options):
         with cols[i]:
             if st.button(f"{opt['Bieu_tuong']}\n\n{opt['Tieng_Viet']}", key=f"opt_{i}", use_container_width=True):
                 if opt["Tieng_Anh"] == qw["Tieng_Anh"]:

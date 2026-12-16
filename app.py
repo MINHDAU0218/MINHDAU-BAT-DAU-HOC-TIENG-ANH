@@ -416,7 +416,6 @@ with tab5:
                 renderBoard();
             }
 
-            // AI cấp độ dễ: 70% chọn ngẫu nhiên, 30% ưu tiên ăn quân nhẹ để bé dễ thắng và vui
             function makeEasyAIMove() {
                 const moves = game.moves({ verbose: true });
                 if (moves.length === 0) return;
@@ -472,4 +471,4 @@ with tab5:
     </html>
     """
 
-    components.html(chess_html, height=560)
+    components.html(chess_html, height=580)

@@ -97,7 +97,7 @@ ma_giong = ds_giong_doc[ten_giong]
 df_loc = df if chu_de_chon == "Tất cả" else df[df["Chu_de"] == chu_de_chon]
 df_loc = df_loc.reset_index(drop=True)
 
-tab1, tab2, tab3,tab4, = st.tabs(["🃏 1. Học Thẻ Từ", "🎧 2. Nghe & Chọn Hình", "🧩 3. Ghép Chữ Vui", "🎤 4. Bé Tập Nói"])
+tab1, tab2, tab3,tab4,tab5 = st.tabs(["🃏 1. Học Thẻ Từ", "🎧 2. Nghe & Chọn Hình", "🧩 3. Ghép Chữ Vui", "🎤 4. Bé Tập Nói","♟️ Cờ vua giải trí"])
 
 # --- TAB 1: FLASHCARD NGHE ĐỌC ---
 with tab1:
@@ -235,3 +235,241 @@ with tab4:
         if st.button("➡️ Chuyển sang từ tiếp theo", use_container_width=True):
             st.session_state.speak_idx = (s_idx + 1) % len(df_loc)
             st.rerun()
+with tab5:
+    st.subheader("♟️ Đấu Cờ Vua với Máy (Cấp độ Dễ)")
+    st.info("💡 **Cách chơi:** Bé bấm vào quân cờ Trắng của mình, các ô đi được sẽ sáng màu xanh, sau đó bấm vào ô muốn đi nhé!")
+
+    chess_html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <script src="https://cloudflare.com"></script>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                background-color: transparent;
+                margin: 0;
+                padding: 10px;
+            }
+            #status {
+                font-size: 20px;
+                font-weight: bold;
+                color: #2c3e50;
+                margin-bottom: 12px;
+                padding: 8px 18px;
+                background: #fff3cd;
+                border-radius: 12px;
+                border: 2px solid #ffeeba;
+            }
+            #board {
+                display: grid;
+                grid-template-columns: repeat(8, 54px);
+                grid-template-rows: repeat(8, 54px);
+                border: 5px solid #5d4037;
+                border-radius: 8px;
+                box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+                user-select: none;
+            }
+            .square {
+                width: 54px;
+                height: 54px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 38px;
+                cursor: pointer;
+                position: relative;
+            }
+            .light { background-color: #f0d9b5; }
+            .dark { background-color: #b58863; }
+            .selected { background-color: #f6f669 !important; }
+            .valid-move::after {
+                content: "";
+                width: 18px;
+                height: 18px;
+                background-color: rgba(46, 204, 113, 0.75);
+                border-radius: 50%;
+                position: absolute;
+            }
+            .capture-move {
+                background-color: rgba(231, 76, 60, 0.65) !important;
+            }
+            .white-piece {
+                color: #ffffff;
+                text-shadow: 0 0 3px #000, 0 2px 3px #000;
+            }
+            .black-piece {
+                color: #1a1a1a;
+                text-shadow: 0 1px 1px rgba(255,255,255,0.4);
+            }
+            .controls {
+                margin-top: 15px;
+                display: flex;
+                gap: 12px;
+            }
+            button {
+                font-size: 16px;
+                font-weight: bold;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                color: white;
+                box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+            }
+            .btn-reset { background-color: #27ae60; }
+            .btn-reset:hover { background-color: #219150; }
+            .btn-undo { background-color: #e67e22; }
+            .btn-undo:hover { background-color: #d35400; }
+        </style>
+    </head>
+    <body>
+        <div id="status">Lượt của bé (Quân Trắng) ⚪</div>
+        <div id="board"></div>
+        <div class="controls">
+            <button class="btn-undo" onclick="undoMove()">↩️ Đi lại</button>
+            <button class="btn-reset" onclick="resetGame()">🔄 Ván mới</button>
+        </div>
+
+        <script>
+            const game = new Chess();
+            const boardEl = document.getElementById('board');
+            const statusEl = document.getElementById('status');
+            let selectedSquare = null;
+            let validMoves = [];
+
+            const pieceSymbols = {
+                'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚',
+                'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔'
+            };
+
+            const pieceValues = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 900 };
+
+            function renderBoard() {
+                boardEl.innerHTML = '';
+                const board = game.board();
+
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const sqName = String.fromCharCode(97 + c) + (8 - r);
+                        const sqEl = document.createElement('div');
+                        sqEl.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+
+                        if (selectedSquare === sqName) {
+                            sqEl.classList.add('selected');
+                        }
+
+                        const moveObj = validMoves.find(m => m.to === sqName);
+                        if (moveObj) {
+                            if (moveObj.captured) {
+                                sqEl.classList.add('capture-move');
+                            } else {
+                                sqEl.classList.add('valid-move');
+                            }
+                        }
+
+                        const piece = board[r][c];
+                        if (piece) {
+                            const span = document.createElement('span');
+                            const key = piece.color === 'w' ? piece.type.toUpperCase() : piece.type;
+                            span.textContent = pieceSymbols[key];
+                            span.className = piece.color === 'w' ? 'white-piece' : 'black-piece';
+                            sqEl.appendChild(span);
+                        }
+
+                        sqEl.onclick = () => onSquareClick(sqName);
+                        boardEl.appendChild(sqEl);
+                    }
+                }
+                updateStatus();
+            }
+
+            function onSquareClick(sqName) {
+                if (game.game_over() || game.turn() !== 'w') return;
+
+                const move = validMoves.find(m => m.to === sqName);
+                if (move) {
+                    game.move({ from: selectedSquare, to: sqName, promotion: 'q' });
+                    selectedSquare = null;
+                    validMoves = [];
+                    renderBoard();
+
+                    if (!game.game_over()) {
+                        statusEl.textContent = "🤖 Máy đang suy nghĩ...";
+                        setTimeout(makeEasyAIMove, 450);
+                    }
+                    return;
+                }
+
+                const piece = game.get(sqName);
+                if (piece && piece.color === 'w') {
+                    selectedSquare = sqName;
+                    validMoves = game.moves({ square: sqName, verbose: true });
+                } else {
+                    selectedSquare = null;
+                    validMoves = [];
+                }
+                renderBoard();
+            }
+
+            // AI cấp độ dễ: 70% chọn ngẫu nhiên, 30% ưu tiên ăn quân nhẹ để bé dễ thắng và vui
+            function makeEasyAIMove() {
+                const moves = game.moves({ verbose: true });
+                if (moves.length === 0) return;
+
+                let chosenMove;
+                const captureMoves = moves.filter(m => m.captured);
+
+                if (captureMoves.length > 0 && Math.random() < 0.35) {
+                    captureMoves.sort((a, b) => pieceValues[b.captured] - pieceValues[a.captured]);
+                    chosenMove = captureMoves[0];
+                } else {
+                    chosenMove = moves[Math.floor(Math.random() * moves.length)];
+                }
+
+                game.move(chosenMove);
+                renderBoard();
+            }
+
+            function updateStatus() {
+                if (game.in_checkmate()) {
+                    statusEl.textContent = game.turn() === 'w'
+                        ? "😅 Máy thắng rồi! Bé bấm Ván mới chơi lại nhé!"
+                        : "🎉 HOAN HÔ! Bé đã chiếu bí thắng Máy rồi! 🏆";
+                } else if (game.in_draw()) {
+                    statusEl.textContent = "🤝 Ván cờ hòa rồi!";
+                } else if (game.turn() === 'w') {
+                    statusEl.textContent = game.in_check()
+                        ? "⚠️ Chiếu tướng! Bé bảo vệ Vua nhé!"
+                        : "Lượt của bé (Quân Trắng) ⚪";
+                }
+            }
+
+            function undoMove() {
+                if (game.turn() === 'w') {
+                    game.undo();
+                    game.undo();
+                    selectedSquare = null;
+                    validMoves = [];
+                    renderBoard();
+                }
+            }
+
+            function resetGame() {
+                game.reset();
+                selectedSquare = null;
+                validMoves = [];
+                renderBoard();
+            }
+
+            renderBoard();
+        </script>
+    </body>
+    </html>
+    """
+
+    components.html(chess_html, height=560)

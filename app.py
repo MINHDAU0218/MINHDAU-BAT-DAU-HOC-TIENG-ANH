@@ -271,141 +271,104 @@ with tab5:
         level_code = "easy" if "Dễ" in cap_do else ("medium" if "Trung bình" in cap_do else "hard")
         st.info("💡 **Cách chơi:** Bé cầm quân **Đỏ** đi trước. Bấm vào quân cờ, các điểm đi được sẽ hiện chấm xanh!")
 
-        xiangqi_html = '''
-        <!DOCTYPE html>
-        <html>
-        <head><meta charset="utf-8">
-        <style>
-            body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 6px; }
-            #status { font-size: 17px; font-weight: bold; color: #2c3e50; margin-bottom: 10px; padding: 8px 16px; background: #fff3cd; border-radius: 10px; border: 2px solid #ffeeba; }
-            #wrap { position: relative; width: 414px; height: 460px; background: #f3c677; border: 4px solid #6d4c41; border-radius: 8px; user-select: none; }
-            svg { position: absolute; top: 0; left: 0; width: 414px; height: 460px; pointer-events: none; }
-            #grid { position: absolute; top: 0; left: 0; display: grid; grid-template-columns: repeat(9, 46px); grid-template-rows: repeat(10, 46px); }
-            .cell { width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; }
-            .piece { width: 38px; height: 38px; border-radius: 50%; background: #fff8e7; display: flex; justify-content: center; align-items: center; font-size: 21px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.35); border: 2px solid; }
-            .red { color: #c0392b; border-color: #c0392b; }
-            .blk { color: #1a1a1a; border-color: #1a1a1a; }
-            .sel .piece { background: #fff176; transform: scale(1.1); }
-            .dot::after { content: ""; width: 14px; height: 14px; background: rgba(39,174,96,0.85); border-radius: 50%; position: absolute; }
-            .cap .piece { background: #ffcdd2; box-shadow: 0 0 8px #e53935; }
-            .btns { margin-top: 12px; display: flex; gap: 10px; }
-            button { font-size: 15px; font-weight: bold; padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; color: #fff; }
-            .undo { background: #e67e22; }
-            .reset { background: #27ae60; }
-        </style>
-        </head>
-        <body>
-            <div id="status">Lượt của bé (Quân Đỏ) 🔴</div>
-            <div id="wrap"><svg id="lines"></svg><div id="grid"></div></div>
-            <div class="btns">
-                <button class="undo" onclick="undo()">↩️ Đi lại</button>
-                <button class="reset" onclick="init()">🔄 Ván mới</button>
-            </div>
-        <script>
-            const LEVEL = "__LEVEL__";
-            const names = {R:'俥',N:'傌',B:'相',A:'仕',K:'帥',C:'炮',P:'兵',r:'車',n:'馬',b:'象',a:'士',k:'將',c:'砲',p:'卒'};
-            const val = {p:10,a:20,b:20,n:45,c:50,r:90,k:9000};
-            let bd = [], hist = [], turn = 'r', sel = null, moves = [], over = false;
-
-            function drawLines() {
-                let s = '';
-                for (let r=0; r<10; r++) s += `<line x1="23" y1="${23+r*46}" x2="391" y2="${23+r*46}" stroke="#5d4037" stroke-width="1.5"/>`;
-                for (let c=0; c<9; c++) {
-                    if (c===0 || c===8) s += `<line x1="${23+c*46}" y1="23" x2="${23+c*46}" y2="437" stroke="#5d4037" stroke-width="1.5"/>`;
-                    else {
-                        s += `<line x1="${23+c*46}" y1="23" x2="${23+c*46}" y2="207" stroke="#5d4037" stroke-width="1.5"/>`;
-                        s += `<line x1="${23+c*46}" y1="253" x2="${23+c*46}" y2="437" stroke="#5d4037" stroke-width="1.5"/>`;
+        part1 = '''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 6px; }
+        #status { font-size: 17px; font-weight: bold; color: #2c3e50; margin-bottom: 10px; padding: 8px 16px; background: #fff3cd; border-radius: 10px; border: 2px solid #ffeeba; }
+        #wrap { position: relative; width: 414px; height: 460px; background: #f3c677; border: 4px solid #6d4c41; border-radius: 8px; user-select: none; }
+        svg { position: absolute; top: 0; left: 0; width: 414px; height: 460px; pointer-events: none; }
+        #grid { position: absolute; top: 0; left: 0; display: grid; grid-template-columns: repeat(9, 46px); grid-template-rows: repeat(10, 46px); }
+        .cell { width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; }
+        .piece { width: 38px; height: 38px; border-radius: 50%; background: #fff8e7; display: flex; justify-content: center; align-items: center; font-size: 21px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.35); border: 2px solid; }
+        .red { color: #c0392b; border-color: #c0392b; } .blk { color: #1a1a1a; border-color: #1a1a1a; }
+        .sel .piece { background: #fff176; transform: scale(1.1); }
+        .dot::after { content: ""; width: 14px; height: 14px; background: rgba(39,174,96,0.85); border-radius: 50%; position: absolute; }
+        .cap .piece { background: #ffcdd2; box-shadow: 0 0 8px #e53935; }
+        .btns { margin-top: 12px; display: flex; gap: 10px; }
+        button { font-size: 15px; font-weight: bold; padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; color: #fff; }
+        .undo { background: #e67e22; } .reset { background: #27ae60; }
+        </style></head><body>
+        <div id="status">Lượt của bé (Quân Đỏ) 🔴</div>
+        <div id="wrap"><svg id="lines"></svg><div id="grid"></div></div>
+        <div class="btns"><button class="undo" onclick="undo()">↩️ Đi lại</button><button class="reset" onclick="init()">🔄 Ván mới</button></div>
+        <script>'''
+        part2 = '''
+        const LEVEL = "__LEVEL__";
+        const names = {R:'俥',N:'傌',B:'相',A:'仕',K:'帥',C:'炮',P:'兵',r:'車',n:'馬',b:'象',a:'士',k:'將',c:'砲',p:'卒'};
+        const val = {p:10,a:20,b:20,n:45,c:50,r:90,k:9000};
+        let bd = [], hist = [], turn = 'r', sel = null, moves = [], over = false;
+        function drawLines() {
+            let s = '';
+            for (let r=0; r<10; r++) s += `<line x1="23" y1="${23+r*46}" x2="391" y2="${23+r*46}" stroke="#5d4037" stroke-width="1.5"/>`;
+            for (let c=0; c<9; c++) {
+                if (c===0 || c===8) s += `<line x1="${23+c*46}" y1="23" x2="${23+c*46}" y2="437" stroke="#5d4037" stroke-width="1.5"/>`;
+                else { s += `<line x1="${23+c*46}" y1="23" x2="${23+c*46}" y2="207" stroke="#5d4037" stroke-width="1.5"/><line x1="${23+c*46}" y1="253" x2="${23+c*46}" y2="437" stroke="#5d4037" stroke-width="1.5"/>`; }
+            }
+            s += `<line x1="161" y1="23" x2="253" y2="115" stroke="#5d4037" stroke-width="1.5"/><line x1="253" y1="23" x2="161" y2="115" stroke="#5d4037" stroke-width="1.5"/><line x1="161" y1="345" x2="253" y2="437" stroke="#5d4037" stroke-width="1.5"/><line x1="253" y1="345" x2="161" y2="437" stroke="#5d4037" stroke-width="1.5"/><text x="115" y="236" font-size="18" fill="#6d4c41" font-weight="bold">SỞ HÀ</text><text x="245" y="236" font-size="18" fill="#6d4c41" font-weight="bold">HÁN GIỚI</text>`;
+            document.getElementById('lines').innerHTML = s;
+        }
+        function init() {
+            bd = ['rnbakabnr'.split(''),'.........'.split(''),'.c.....c.'.split(''),'p.p.p.p.p'.split(''),'.........'.split(''),'.........'.split(''),'P.P.P.P.P'.split(''),'.C.....C.'.split(''),'.........'.split(''),'RNBAKABNR'.split('')];
+            hist = []; turn = 'r'; sel = null; moves = []; over = false;
+            document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴"; draw();
+        }
+        const isR = p => p !== '.' && p === p.toUpperCase(), isB = p => p !== '.' && p === p.toLowerCase(), ok = (r, c) => r >= 0 && r < 10 && c >= 0 && c < 9;
+        function getMovesB(b, r, c) {
+            const p = b[r][c]; if (p === '.') return [];
+            const res = [], red = isR(p), t = p.toLowerCase(), en = x => x !== '.' && (red ? isB(x) : isR(x)), fr = x => x !== '.' && (red ? isR(x) : isB(x));
+            const add = (nr, nc) => { if (ok(nr, nc) && !fr(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]!=='.'?b[nr][nc]:null}); };
+            if (t === 'r' || t === 'c') {
+                [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc]) => {
+                    let nr = r+dr, nc = c+dc, jumped = false;
+                    while (ok(nr, nc)) {
+                        if (b[nr][nc] === '.') { if (!jumped) res.push({r:nr, c:nc, cap:null}); }
+                        else if (t === 'r') { if (en(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]}); break; }
+                        else { if (!jumped) jumped = true; else { if (en(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]}); break; } }
+                        nr += dr; nc += dc;
                     }
-                }
-                s += `<line x1="161" y1="23" x2="253" y2="115" stroke="#5d4037" stroke-width="1.5"/><line x1="253" y1="23" x2="161" y2="115" stroke="#5d4037" stroke-width="1.5"/>`;
-                s += `<line x1="161" y1="345" x2="253" y2="437" stroke="#5d4037" stroke-width="1.5"/><line x1="253" y1="345" x2="161" y2="437" stroke="#5d4037" stroke-width="1.5"/>`;
-                s += `<text x="115" y="236" font-size="18" fill="#6d4c41" font-weight="bold">SỞ HÀ</text><text x="245" y="236" font-size="18" fill="#6d4c41" font-weight="bold">HÁN GIỚI</text>`;
-                document.getElementById('lines').innerHTML = s;
+                });
+            } else if (t === 'n') { [[-2,-1,-1,0],[-2,1,-1,0],[2,-1,1,0],[2,1,1,0],[-1,-2,0,-1],[1,-2,0,-1],[-1,2,0,1],[1,2,0,1]].forEach(([dr,dc,lr,lc]) => { if (ok(r+dr, c+dc) && b[r+lr][c+lc] === '.') add(r+dr, c+dc); }); }
+            else if (t === 'b') { [[-2,-2,-1,-1],[-2,2,-1,1],[2,-2,1,-1],[2,2,1,1]].forEach(([dr,dc,er,ec]) => { const nr = r+dr, nc = c+dc; if (ok(nr, nc) && (red ? nr >= 5 : nr <= 4) && b[r+er][c+ec] === '.') add(nr, nc); }); }
+            else if (t === 'a') { [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([dr,dc]) => { const nr = r+dr, nc = c+dc; if (nc>=3 && nc<=5 && (red ? (nr>=7 && nr<=9) : (nr>=0 && nr<=2))) add(nr, nc); }); }
+            else if (t === 'k') { [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc]) => { const nr = r+dr, nc = c+dc; if (nc>=3 && nc<=5 && (red ? (nr>=7 && nr<=9) : (nr>=0 && nr<=2))) add(nr, nc); }); }
+            else if (t === 'p') { const d = red ? -1 : 1; add(r+d, c); if (red ? r <= 4 : r >= 5) { add(r, c-1); add(r, c+1); } }
+            return res;
+        }
+        function evalB(b) { let s = 0; for (let r=0; r<10; r++) for (let c=0; c<9; c++) if (b[r][c] !== '.') s += isB(b[r][c]) ? val[b[r][c].toLowerCase()] : -val[b[r][c].toLowerCase()]; return s; }
+        function simB(b, m) { const nb = b.map(r => [...r]); nb[m.tr][m.tc] = nb[m.fr][m.fc]; nb[m.fr][m.fc] = '.'; return nb; }
+        function allMovesB(b, blk) { const all = []; for (let r=0; r<10; r++) for (let c=0; c<9; c++) if (blk ? isB(b[r][c]) : isR(b[r][c])) getMovesB(b, r, c).forEach(m => all.push({fr:r, fc:c, tr:m.r, tc:m.c, cap:m.cap})); return all; }
+        function draw() {
+            const g = document.getElementById('grid'); g.innerHTML = '';
+            for (let r=0; r<10; r++) for (let c=0; c<9; c++) {
+                const d = document.createElement('div'); d.className = 'cell';
+                if (sel && sel.r===r && sel.c===c) d.classList.add('sel');
+                const m = moves.find(x => x.r===r && x.c===c); if (m) d.classList.add(m.cap ? 'cap' : 'dot');
+                const p = bd[r][c]; if (p !== '.') { const sp = document.createElement('div'); sp.className = 'piece ' + (isR(p) ? 'red' : 'blk'); sp.textContent = names[p]; d.appendChild(sp); }
+                d.onclick = () => clickSq(r, c); g.appendChild(d);
             }
+        }
+        function step(fr, fc, tr, tc) {
+            hist.push(bd.map(r => [...r])); const cap = bd[tr][tc]; bd[tr][tc] = bd[fr][fc]; bd[fr][fc] = '.';
+            if (cap === 'k') { over = true; document.getElementById('status').textContent = "🎉 HOAN HÔ! Bé đã thắng Máy rồi! 🏆"; }
+            if (cap === 'K') { over = true; document.getElementById('status').textContent = "😅 Máy bắt mất Tướng rồi! Bấm Ván mới nhé!"; }
+        }
+        function clickSq(r, c) {
+            if (over || turn !== 'r') return;
+            const m = moves.find(x => x.r===r && x.c===c);
+            if (m) { step(sel.r, sel.c, r, c); sel = null; moves = []; draw(); if (!over) { turn = 'b'; document.getElementById('status').textContent = "🤖 Máy đang suy nghĩ..."; setTimeout(ai, 350); } return; }
+            if (isR(bd[r][c])) { sel = {r, c}; moves = getMovesB(bd, r, c); } else { sel = null; moves = []; } draw();
+        }
+        function ai() {
+            if (over) return; const all = allMovesB(bd, true); if (!all.length) { over = true; document.getElementById('status').textContent = "🎉 Bé thắng rồi!"; return; }
+            let ch = all[Math.floor(Math.random() * all.length)];
+            if (LEVEL === "easy") { const caps = all.filter(x => x.cap); if (caps.length && Math.random() < 0.35) ch = caps.sort((a,b) => val[b.cap.toLowerCase()] - val[a.cap.toLowerCase()])[0]; }
+            else if (LEVEL === "medium") { let best = -99999; all.sort(() => Math.random() - 0.5); for (let m of all) { const sc = evalB(simB(bd, m)); if (sc > best) { best = sc; ch = m; } } }
+            else { let best = -99999; all.sort(() => Math.random() - 0.5); for (let m of all) { const nb = simB(bd, m), rm = allMovesB(nb, false); let worst = 99999; for (let r of rm) { const sc = evalB(simB(nb, r)); if (sc < worst) worst = sc; } if (worst > best) { best = worst; ch = m; } } }
+            step(ch.fr, ch.fc, ch.tr, ch.tc); if (!over) { turn = 'r'; document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴"; } draw();
+        }
+        function undo() { if (turn === 'r' && hist.length >= 2) { hist.pop(); bd = hist.pop(); sel = null; moves = []; over = false; document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴"; draw(); } }
+        drawLines(); init();
+        </script></body></html>'''
 
-            function init() {
-                bd = ['rnbakabnr'.split(''),'.........'.split(''),'.c.....c.'.split(''),'p.p.p.p.p'.split(''),'.........'.split(''),'.........'.split(''),'P.P.P.P.P'.split(''),'.C.....C.'.split(''),'.........'.split(''),'RNBAKABNR'.split('')];
-                hist = []; turn = 'r'; sel = null; moves = []; over = false;
-                document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴";
-                draw();
-            }
-
-            const isR = p => p !== '.' && p === p.toUpperCase();
-            const isB = p => p !== '.' && p === p.toLowerCase();
-            const ok = (r, c) => r >= 0 && r < 10 && c >= 0 && c < 9;
-
-            function getMovesB(b, r, c) {
-                const p = b[r][c]; if (p === '.') return [];
-                const res = [], red = isR(p), t = p.toLowerCase();
-                const en = x => x !== '.' && (red ? isB(x) : isR(x));
-                const fr = x => x !== '.' && (red ? isR(x) : isB(x));
-                const add = (nr, nc) => { if (ok(nr, nc) && !fr(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]!=='.'?b[nr][nc]:null}); };
-
-                if (t === 'r' || t === 'c') {
-                    [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc]) => {
-                        let nr = r+dr, nc = c+dc, jumped = false;
-                        while (ok(nr, nc)) {
-                            if (b[nr][nc] === '.') { if (!jumped) res.push({r:nr, c:nc, cap:null}); }
-                            else if (t === 'r') { if (en(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]}); break; }
-                            else {
-                                if (!jumped) jumped = true;
-                                else { if (en(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]}); break; }
-                            }
-                            nr += dr; nc += dc;
-                        }
-                    });
-                } else if (t === 'n') {
-                    [[-2,-1,-1,0],[-2,1,-1,0],[2,-1,1,0],[2,1,1,0],[-1,-2,0,-1],[1,-2,0,-1],[-1,2,0,1],[1,2,0,1]].forEach(([dr,dc,lr,lc]) => {
-                        if (ok(r+dr, c+dc) && b[r+lr][c+lc] === '.') add(r+dr, c+dc);
-                    });
-                } else if (t === 'b') {
-                    [[-2,-2,-1,-1],[-2,2,-1,1],[2,-2,1,-1],[2,2,1,1]].forEach(([dr,dc,er,ec]) => {
-                        const nr = r+dr, nc = c+dc;
-                        if (ok(nr, nc) && (red ? nr >= 5 : nr <= 4) && b[r+er][c+ec] === '.') add(nr, nc);
-                    });
-                } else if (t === 'a') {
-                    [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([dr,dc]) => {
-                        const nr = r+dr, nc = c+dc;
-                        if (nc>=3 && nc<=5 && (red ? (nr>=7 && nr<=9) : (nr>=0 && nr<=2))) add(nr, nc);
-                    });
-                } else if (t === 'k') {
-                    [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc]) => {
-                        const nr = r+dr, nc = c+dc;
-                        if (nc>=3 && nc<=5 && (red ? (nr>=7 && nr<=9) : (nr>=0 && nr<=2))) add(nr, nc);
-                    });
-                } else if (t === 'p') {
-                    const d = red ? -1 : 1; add(r+d, c);
-                    if (red ? r <= 4 : r >= 5) { add(r, c-1); add(r, c+1); }
-                }
-                return res;
-            }
-
-            function evalB(b) {
-                let s = 0;
-                for (let r=0; r<10; r++) for (let c=0; c<9; c++) if (b[r][c] !== '.') s += isB(b[r][c]) ? val[b[r][c].toLowerCase()] : -val[b[r][c].toLowerCase()];
-                return s;
-            }
-            function simB(b, m) { const nb = b.map(r => [...r]); nb[m.tr][m.tc] = nb[m.fr][m.fc]; nb[m.fr][m.fc] = '.'; return nb; }
-            function allMovesB(b, blk) {
-                const all = [];
-                for (let r=0; r<10; r++) for (let c=0; c<9; c++) if (blk ? isB(b[r][c]) : isR(b[r][c])) getMovesB(b, r, c).forEach(m => all.push({fr:r, fc:c, tr:m.r, tc:m.c, cap:m.cap}));
-                return all;
-            }
-
-            function draw() {
-                const g = document.getElementById('grid'); g.innerHTML = '';
-                for (let r=0; r<10; r++) for (let c=0; c<9; c++) {
-                    const d = document.createElement('div'); d.className = 'cell';
-                    if (sel && sel.r===r && sel.c===c) d.classList.add('sel');
-                    const m = moves.find(x => x.r===r && x.c===c);
-                    if (m) d.classList.add(m.cap ? 'cap' : 'dot');
-                    const p = bd[r][c];
-                    if (p !== '.') {
-                        const sp = document.createElement('div'); sp.className = 'piece ' + (isR(p) ? 'red' : 'blk');
-                        sp.textContent = names[p]; d.appendChild(sp);
-                    }
-                    d.onclick = () => clickSq(r, c); g.appendChild(d);
-                }
-            }
-
+        xiangqi_html = part1 + part2.replace("__LEVEL__", level_code)
+        components.html(xiangqi_html, height=580)
 

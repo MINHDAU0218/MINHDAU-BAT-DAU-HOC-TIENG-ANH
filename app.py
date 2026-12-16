@@ -239,7 +239,7 @@ with tab5:
     st.subheader("♟️ Đấu Cờ Vua với Máy (Cấp độ Dễ)")
     st.info("💡 **Cách chơi:** Bé bấm vào quân cờ Trắng của mình, các ô đi được sẽ sáng màu xanh, sau đó bấm vào ô muốn đi nhé!")
 
-    chess_html = """
+chess_html = """
     <!DOCTYPE html>
     <html>
     <head>

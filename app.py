@@ -9,6 +9,22 @@ import edge_tts
 
 # Cấu hình trang web thân thiện cho trẻ 7 tuổi
 st.set_page_config(page_title="Bé Vui Học Tiếng Anh", page_icon="🦁", layout="centered")
+st.markdown("""
+    <style>
+    /* Đổi màu nền chính của toàn bộ app */
+    .stApp {
+        background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        /* Hoặc thử các màu pastel vui nhộn khác bên dưới bằng cách bỏ dấu # ở đầu dòng: */
+        /* background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%); */ /* Xanh da trời dịu */
+        /* background: linear-gradient(120deg, #f6d365 0%, #fda085 100%); */ /* Cam vàng ấm áp */
+        /* background: linear-gradient(120deg, #d4fc79 0%, #96e6a1 100%); */ /* Xanh lá tươi mát */
+    }
+    /* Làm thanh menu trên cùng trong suốt cho đồng bộ */
+    header[data-testid="stHeader"] {
+        background: rgba(0,0,0,0);
+    }
+    </style>
+""", unsafe_allow_html=True)
 
 st.markdown("""
 <style>

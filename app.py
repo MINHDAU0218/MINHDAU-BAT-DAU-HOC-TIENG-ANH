@@ -143,8 +143,7 @@ with tab2:
 qw = st.session_state.quiz_word
 if qw:
         st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
-
-    cols = st.columns(len(st.session_state.quiz_options))
+cols = st.columns(len(st.session_state.quiz_options))
     for i, opt in enumerate(st.session_state.quiz_options):
         with cols[i]:
             if st.button(f"{opt['Bieu_tuong']}\n\n{opt['Tieng_Viet']}", key=f"opt_{i}", use_container_width=True):

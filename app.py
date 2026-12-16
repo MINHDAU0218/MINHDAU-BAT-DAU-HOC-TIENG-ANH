@@ -254,7 +254,7 @@ with tab4:
 with tab5:
     st.subheader("♟️ Đấu Cờ Vua với Máy (Cấp độ Dễ)")
 
-    SAO_CAN_DAT = 5  # Số sao bé cần đạt được để mở khóa cờ vua
+    SAO_CAN_DAT = 8  # Số sao bé cần đạt được để mở khóa cờ vua
     sao_hien_tai = st.session_state.get("stars", 0)
 
     if sao_hien_tai < SAO_CAN_DAT:

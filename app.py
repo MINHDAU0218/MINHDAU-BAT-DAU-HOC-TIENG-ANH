@@ -253,7 +253,17 @@ with tab4:
             st.rerun()
 with tab5:
     st.subheader("♟️ Đấu Cờ Vua với Máy (Cấp độ Dễ)")
-    st.info("💡 **Cách chơi:** Bé bấm vào quân cờ Trắng của mình, ô đi được sẽ sáng xanh, rồi bấm vào ô muốn đi!")
+
+    SAO_CAN_DAT = 5  # Số sao bé cần đạt được để mở khóa cờ vua
+    sao_hien_tai = st.session_state.get("stars", 0)
+
+    if sao_hien_tai < SAO_CAN_DAT:
+        st.warning(f"🔒 **Trò chơi đang khóa!** Bé cần đạt **{SAO_CAN_DAT} ⭐** để mở khóa bàn cờ vua.")
+        st.progress(min(sao_hien_tai / SAO_CAN_DAT, 1.0))
+        st.info(f"👉 Hiện tại bé đang có **{sao_hien_tai}/{SAO_CAN_DAT} ⭐**. Hãy quay lại các tab học tiếng Anh làm bài tập để kiếm thêm **{SAO_CAN_DAT - sao_hien_tai} ⭐** nữa nhé!")
+    else:
+        st.success(f"🎉 Chúc mừng bé đã đạt **{sao_hien_tai} ⭐** và mở khóa thành công trò chơi Cờ Vua!")
+        st.info("💡 **Cách chơi:** Bé bấm vào quân cờ Trắng của mình, ô đi được sẽ sáng xanh, rồi bấm vào ô muốn đi!")
 
     chess_html = '''
     <!DOCTYPE html>

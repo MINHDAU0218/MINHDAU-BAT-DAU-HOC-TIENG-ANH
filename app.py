@@ -140,7 +140,7 @@ with tab2:
     if st.session_state.quiz_word is None or st.button("🔄 Đổi câu hỏi khác"):
         tao_cau_hoi_nghe()
 
-    qw = st.session_state.quiz_word
+qw = st.session_state.quiz_word
     if qw:
         st.audio(tao_am_thanh(qw["Tieng_Anh"], giong=ma_giong), format="audio/mp3")
 

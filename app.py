@@ -244,7 +244,6 @@ with tab5:
     <html>
     <head>
         <meta charset="utf-8">
-        <script src="https://cloudflare.com"></script>
         <style>
             body {
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -253,10 +252,10 @@ with tab5:
                 align-items: center;
                 background-color: transparent;
                 margin: 0;
-                padding: 10px;
+                padding: 8px;
             }
             #status {
-                font-size: 20px;
+                font-size: 19px;
                 font-weight: bold;
                 color: #2c3e50;
                 margin-bottom: 12px;
@@ -264,23 +263,24 @@ with tab5:
                 background: #fff3cd;
                 border-radius: 12px;
                 border: 2px solid #ffeeba;
+                text-align: center;
             }
             #board {
                 display: grid;
-                grid-template-columns: repeat(8, 54px);
-                grid-template-rows: repeat(8, 54px);
+                grid-template-columns: repeat(8, 52px);
+                grid-template-rows: repeat(8, 52px);
                 border: 5px solid #5d4037;
                 border-radius: 8px;
                 box-shadow: 0 6px 15px rgba(0,0,0,0.2);
                 user-select: none;
             }
             .square {
-                width: 54px;
-                height: 54px;
+                width: 52px;
+                height: 52px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                font-size: 38px;
+                font-size: 36px;
                 cursor: pointer;
                 position: relative;
             }
@@ -289,14 +289,14 @@ with tab5:
             .selected { background-color: #f6f669 !important; }
             .valid-move::after {
                 content: "";
-                width: 18px;
-                height: 18px;
-                background-color: rgba(46, 204, 113, 0.75);
+                width: 16px;
+                height: 16px;
+                background-color: rgba(46, 204, 113, 0.8);
                 border-radius: 50%;
                 position: absolute;
             }
             .capture-move {
-                background-color: rgba(231, 76, 60, 0.65) !important;
+                background-color: rgba(231, 76, 60, 0.7) !important;
             }
             .white-piece {
                 color: #ffffff;
@@ -307,7 +307,7 @@ with tab5:
                 text-shadow: 0 1px 1px rgba(255,255,255,0.4);
             }
             .controls {
-                margin-top: 15px;
+                margin-top: 14px;
                 display: flex;
                 gap: 12px;
             }
@@ -336,139 +336,146 @@ with tab5:
         </div>
 
         <script>
-            const game = new Chess();
             const boardEl = document.getElementById('board');
             const statusEl = document.getElementById('status');
-            let selectedSquare = null;
-            let validMoves = [];
 
-            const pieceSymbols = {
-                'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚',
-                'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔'
+            const symbols = {
+                'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔',
+                'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚'
             };
+            const values = { 'p': 10, 'n': 30, 'b': 30, 'r': 50, 'q': 90, 'k': 900 };
 
-            const pieceValues = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 900 };
+            let board = [];
+            let history = [];
+            let turn = 'w';
+            let selected = null;
+            let validMoves = [];
+            let gameOver = false;
 
-            function renderBoard() {
-                boardEl.innerHTML = '';
-                const board = game.board();
+            function initBoard() {
+                board = [
+                    ['r','n','b','q','k','b','n','r'],
+                    ['p','p','p','p','p','p','p','p'],
+                    ['','','','','','','',''],
+                    ['','','','','','','',''],
+                    ['','','','','','','',''],
+                    ['','','','','','','',''],
+                    ['P','P','P','P','P','P','P','P'],
+                    ['R','N','B','Q','K','B','N','R']
+                ];
+                history = [];
+                turn = 'w';
+                selected = null;
+                validMoves = [];
+                gameOver = false;
+                statusEl.textContent = "Lượt của bé (Quân Trắng) ⚪";
+                render();
+            }
 
-                for (let r = 0; r < 8; r++) {
-                    for (let c = 0; c < 8; c++) {
-                        const sqName = String.fromCharCode(97 + c) + (8 - r);
-                        const sqEl = document.createElement('div');
-                        sqEl.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+            function isWhite(p) { return p && p === p.toUpperCase(); }
+            function isBlack(p) { return p && p === p.toLowerCase(); }
+            function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 
-                        if (selectedSquare === sqName) {
-                            sqEl.classList.add('selected');
+            function getPseudoMoves(r, c, b) {
+                const p = b[r][c];
+                if (!p) return [];
+                const moves = [];
+                const white = isWhite(p);
+                const enemy = (target) => target && (white ? isBlack(target) : isWhite(target));
+                const friend = (target) => target && (white ? isWhite(target) : isBlack(target));
+                const type = p.toLowerCase();
+
+                if (type === 'p') {
+                    const dir = white ? -1 : 1;
+                    const startRow = white ? 6 : 1;
+                    if (inBounds(r + dir, c) && !b[r + dir][c]) {
+                        moves.push({ r: r + dir, c: c });
+                        if (r === startRow && !b[r + 2 * dir][c]) {
+                            moves.push({ r: r + 2 * dir, c: c });
                         }
-
-                        const moveObj = validMoves.find(m => m.to === sqName);
-                        if (moveObj) {
-                            if (moveObj.captured) {
-                                sqEl.classList.add('capture-move');
-                            } else {
-                                sqEl.classList.add('valid-move');
+                    }
+                    for (let dc of [-1, 1]) {
+                        if (inBounds(r + dir, c + dc) && enemy(b[r + dir][c + dc])) {
+                            moves.push({ r: r + dir, c: c + dc, capture: b[r + dir][c + dc] });
+                        }
+                    }
+                } else if (type === 'n') {
+                    const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                    for (let [dr, dc] of jumps) {
+                        const nr = r + dr, nc = c + dc;
+                        if (inBounds(nr, nc) && !friend(b[nr][nc])) {
+                            moves.push({ r: nr, c: nc, capture: b[nr][nc] || null });
+                        }
+                    }
+                } else if (type === 'k') {
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            if (dr === 0 && dc === 0) continue;
+                            const nr = r + dr, nc = c + dc;
+                            if (inBounds(nr, nc) && !friend(b[nr][nc])) {
+                                moves.push({ r: nr, c: nc, capture: b[nr][nc] || null });
                             }
                         }
-
-                        const piece = board[r][c];
-                        if (piece) {
-                            const span = document.createElement('span');
-                            const key = piece.color === 'w' ? piece.type.toUpperCase() : piece.type;
-                            span.textContent = pieceSymbols[key];
-                            span.className = piece.color === 'w' ? 'white-piece' : 'black-piece';
-                            sqEl.appendChild(span);
+                    }
+                } else {
+                    const dirs = [];
+                    if (type === 'r' || type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+                    if (type === 'b' || type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+                    for (let [dr, dc] of dirs) {
+                        let nr = r + dr, nc = c + dc;
+                        while (inBounds(nr, nc)) {
+                            if (friend(b[nr][nc])) break;
+                            moves.push({ r: nr, c: nc, capture: b[nr][nc] || null });
+                            if (enemy(b[nr][nc])) break;
+                            nr += dr;
+                            nc += dc;
                         }
-
-                        sqEl.onclick = () => onSquareClick(sqName);
-                        boardEl.appendChild(sqEl);
                     }
                 }
-                updateStatus();
+                return moves;
             }
 
-            function onSquareClick(sqName) {
-                if (game.game_over() || game.turn() !== 'w') return;
-
-                const move = validMoves.find(m => m.to === sqName);
-                if (move) {
-                    game.move({ from: selectedSquare, to: sqName, promotion: 'q' });
-                    selectedSquare = null;
-                    validMoves = [];
-                    renderBoard();
-
-                    if (!game.game_over()) {
-                        statusEl.textContent = "🤖 Máy đang suy nghĩ...";
-                        setTimeout(makeEasyAIMove, 450);
+            function render() {
+                boardEl.innerHTML = '';
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const sq = document.createElement('div');
+                        sq.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+                        if (selected && selected.r === r && selected.c === c) {
+                            sq.classList.add('selected');
+                        }
+                        const m = validMoves.find(mv => mv.r === r && mv.c === c);
+                        if (m) {
+                            sq.classList.add(m.capture ? 'capture-move' : 'valid-move');
+                        }
+                        const p = board[r][c];
+                        if (p) {
+                            const span = document.createElement('span');
+                            span.textContent = symbols[p];
+                            span.className = isWhite(p) ? 'white-piece' : 'black-piece';
+                            sq.appendChild(span);
+                        }
+                        sq.onclick = () => handleClick(r, c);
+                        boardEl.appendChild(sq);
                     }
-                    return;
-                }
-
-                const piece = game.get(sqName);
-                if (piece && piece.color === 'w') {
-                    selectedSquare = sqName;
-                    validMoves = game.moves({ square: sqName, verbose: true });
-                } else {
-                    selectedSquare = null;
-                    validMoves = [];
-                }
-                renderBoard();
-            }
-
-            function makeEasyAIMove() {
-                const moves = game.moves({ verbose: true });
-                if (moves.length === 0) return;
-
-                let chosenMove;
-                const captureMoves = moves.filter(m => m.captured);
-
-                if (captureMoves.length > 0 && Math.random() < 0.35) {
-                    captureMoves.sort((a, b) => pieceValues[b.captured] - pieceValues[a.captured]);
-                    chosenMove = captureMoves[0];
-                } else {
-                    chosenMove = moves[Math.floor(Math.random() * moves.length)];
-                }
-
-                game.move(chosenMove);
-                renderBoard();
-            }
-
-            function updateStatus() {
-                if (game.in_checkmate()) {
-                    statusEl.textContent = game.turn() === 'w'
-                        ? "😅 Máy thắng rồi! Bé bấm Ván mới chơi lại nhé!"
-                        : "🎉 HOAN HÔ! Bé đã chiếu bí thắng Máy rồi! 🏆";
-                } else if (game.in_draw()) {
-                    statusEl.textContent = "🤝 Ván cờ hòa rồi!";
-                } else if (game.turn() === 'w') {
-                    statusEl.textContent = game.in_check()
-                        ? "⚠️ Chiếu tướng! Bé bảo vệ Vua nhé!"
-                        : "Lượt của bé (Quân Trắng) ⚪";
                 }
             }
 
-            function undoMove() {
-                if (game.turn() === 'w') {
-                    game.undo();
-                    game.undo();
-                    selectedSquare = null;
-                    validMoves = [];
-                    renderBoard();
-                }
-            }
+            function executeMove(fromR, fromC, toR, toC) {
+                history.push(board.map(row => [...row]));
+                let piece = board[fromR][fromC];
+                const captured = board[toR][toC];
 
-            function resetGame() {
-                game.reset();
-                selectedSquare = null;
-                validMoves = [];
-                renderBoard();
-            }
+                // Phong Hậu tự động khi Tốt đi tới cuối bàn cờ
+                if (piece === 'P' && toR === 0) piece = 'Q';
+                if (piece === 'p' && toR === 7) piece = 'q';
 
-            renderBoard();
-        </script>
-    </body>
-    </html>
-    """
+                board[toR][toC] = piece;
+                board[fromR][fromC] = '';
 
-    components.html(chess_html, height=580)
+                if (captured === 'k') {
+                    gameOver = true;
+                    statusEl.textContent = "🎉 HOAN HÔ! Bé đã bắt được Vua và thắng Máy rồi! 🏆";
+                } else if (captured === 'K') {
+                    gameOver = true;
+

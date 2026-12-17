@@ -252,46 +252,60 @@ with tab4:
             st.session_state.speak_idx = (s_idx + 1) % len(df_loc)
             st.rerun()
 with tab5:
-    st.subheader("♟️ Đấu Cờ Vua với Máy")
+    st.subheader("♟️ Đấu Cờ Vua 3D với Máy")
 
     SAO_CAN_DAT = 8
     sao_hien_tai = st.session_state.get("stars", 0)
 
     if sao_hien_tai < SAO_CAN_DAT:
-        st.warning(f"🔒 **Trò chơi đang khóa!** Bé cần đạt **{SAO_CAN_DAT} ⭐** để mở khóa bàn cờ vua.")
+        st.warning(f"🔒 **Trò chơi đang khóa!** Bé cần đạt **{SAO_CAN_DAT} ⭐** để mở khóa bàn cờ vua 3D.")
         st.progress(min(sao_hien_tai / SAO_CAN_DAT, 1.0))
         st.info(f"👉 Hiện tại bé đang có **{sao_hien_tai}/{SAO_CAN_DAT} ⭐**. Hãy quay lại các tab học tiếng Anh làm bài tập để kiếm thêm **{SAO_CAN_DAT - sao_hien_tai} ⭐** nữa nhé!")
     else:
-        st.success(f"🎉 Chúc mừng bé đã đạt **{sao_hien_tai} ⭐** và mở khóa thành công trò chơi Cờ Vua!")
+        st.success(f"🎉 Chúc mừng bé đã đạt **{sao_hien_tai} ⭐** và mở khóa thành công Cờ Vua 3D!")
         cap_do = st.selectbox(
             "🎯 Chọn cấp độ thử thách cho bé:",
             ["🟢 Dễ (Làm quen)", "🟡 Trung bình (Biết ăn quân)", "🔴 Khó (Tính trước 2 nước)"],
             index=0
         )
         level_code = "easy" if "Dễ" in cap_do else ("medium" if "Trung bình" in cap_do else "hard")
-        st.info("💡 **Cách chơi:** Bé cầm quân **Trắng** đi trước. Bấm vào quân cờ, ô đi được sẽ sáng xanh, rồi bấm vào ô muốn đi!")
+        st.info("💡 **Cách chơi:** Bé cầm quân **Trắng** đi trước. Bấm vào quân cờ 3D, ô đi được sẽ sáng xanh, rồi bấm vào ô muốn đi!")
 
         part1 = '''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 8px; }
-        #status { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 10px; padding: 8px 16px; background: #fff3cd; border-radius: 10px; border: 2px solid #ffeeba; }
-        #board { display: grid; grid-template-columns: repeat(8, 50px); grid-template-rows: repeat(8, 50px); border: 4px solid #5d4037; border-radius: 6px; user-select: none; }
-        .sq { width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; font-size: 35px; cursor: pointer; position: relative; }
-        .light { background: #f0d9b5; } .dark { background: #b58863; } .sel { background: #f6f669 !important; }
-        .dot::after { content: ""; width: 15px; height: 15px; background: rgba(46,204,113,0.85); border-radius: 50%; position: absolute; }
-        .cap { background: rgba(231,76,60,0.7) !important; }
-        .w { color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000; } .b { color: #111; }
-        .btns { margin-top: 12px; display: flex; gap: 10px; }
-        button { font-size: 15px; font-weight: bold; padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; color: #fff; }
-        .undo { background: #e67e22; } .reset { background: #27ae60; }
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 6px; overflow: hidden; }
+        #status { font-size: 17px; font-weight: bold; color: #2c3e50; margin-bottom: 6px; padding: 7px 16px; background: #fff3cd; border-radius: 10px; border: 2px solid #ffeeba; z-index: 10; }
+        .scene { width: 420px; height: 390px; perspective: 750px; display: flex; justify-content: center; align-items: center; }
+        #board { display: grid; grid-template-columns: repeat(8, 48px); grid-template-rows: repeat(8, 48px); border: 10px solid #4e342e; border-radius: 10px; background: #3e2723; transform: rotateX(38deg); transform-style: preserve-3d; box-shadow: 0 22px 0 #3e2723, 0 30px 35px rgba(0,0,0,0.45); transition: transform 0.5s ease; user-select: none; }
+        #board.flat { transform: rotateX(0deg); box-shadow: 0 6px 15px rgba(0,0,0,0.25); }
+        .sq { width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; transform-style: preserve-3d; }
+        .light { background: linear-gradient(145deg, #f5e6cc, #e6ccb2); }
+        .dark { background: linear-gradient(145deg, #b08968, #8c6239); }
+        .sel { background: #ffe066 !important; }
+        .dot::after { content: ""; width: 16px; height: 16px; background: radial-gradient(circle, #2ecc71, #27ae60); border-radius: 50%; position: absolute; box-shadow: 0 3px 6px rgba(0,0,0,0.4); }
+        .cap { background: radial-gradient(circle, #ff7675, #d63031) !important; }
+        .piece { font-size: 38px; line-height: 1; transform: rotateX(-32deg) translateY(-6px); transition: transform 0.25s ease; pointer-events: none; }
+        #board.flat .piece { transform: rotateX(0deg) translateY(0); }
+        .sq:hover .piece { transform: rotateX(-32deg) translateY(-12px) scale(1.1); }
+        .w { color: #ffffff; text-shadow: 0 2px 0 #bdc3c7, 0 4px 0 #7f8c8d, 0 7px 8px rgba(0,0,0,0.65); }
+        .b { color: #2c3e50; text-shadow: 0 2px 0 #1a252f, 0 4px 0 #000000, 0 7px 8px rgba(0,0,0,0.75); }
+        .btns { margin-top: 8px; display: flex; gap: 10px; z-index: 10; }
+        button { font-size: 14px; font-weight: bold; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.2); }
+        .undo { background: #e67e22; } .reset { background: #27ae60; } .view { background: #2980b9; }
         </style></head><body>
-        <div id="status">Lượt của bé (Quân Trắng) ⚪</div><div id="board"></div>
-        <div class="btns"><button class="undo" onclick="undo()">↩️ Đi lại</button><button class="reset" onclick="init()">🔄 Ván mới</button></div>
+        <div id="status">Lượt của bé (Quân Trắng) ⚪</div>
+        <div class="scene"><div id="board"></div></div>
+        <div class="btns">
+            <button class="undo" onclick="undo()">↩️ Đi lại</button>
+            <button class="view" onclick="toggle3D()">🎥 Đổi góc 3D / 2D</button>
+            <button class="reset" onclick="init()">🔄 Ván mới</button>
+        </div>
         <script>'''
         part2 = '''
         const LEVEL = "__LEVEL__";
         const sym = {P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
         const val = {p:10,n:30,b:30,r:50,q:90,k:900};
         let bd = [], hist = [], turn = 'w', sel = null, moves = [], over = false;
+        function toggle3D() { document.getElementById('board').classList.toggle('flat'); }
         function init() {
             bd = ['rnbqkbnr'.split(''),'pppppppp'.split(''),'........'.split(''),'........'.split(''),'........'.split(''),'........'.split(''),'PPPPPPPP'.split(''),'RNBQKBNR'.split('')];
             hist = []; turn = 'w'; sel = null; moves = []; over = false;
@@ -329,7 +343,7 @@ with tab5:
                 const d = document.createElement('div'); d.className = 'sq ' + ((r+c)%2===0 ? 'light' : 'dark');
                 if (sel && sel.r===r && sel.c===c) d.classList.add('sel');
                 const m = moves.find(x => x.r===r && x.c===c); if (m) d.classList.add(m.cap ? 'cap' : 'dot');
-                const p = bd[r][c]; if (p !== '.') { const s = document.createElement('span'); s.textContent = sym[p]; s.className = isW(p) ? 'w' : 'b'; d.appendChild(s); }
+                const p = bd[r][c]; if (p !== '.') { const s = document.createElement('div'); s.textContent = sym[p]; s.className = 'piece ' + (isW(p) ? 'w' : 'b'); d.appendChild(s); }
                 d.onclick = () => clickSq(r, c); el.appendChild(d);
             }
         }
@@ -359,5 +373,5 @@ with tab5:
         </script></body></html>'''
 
         chess_html = part1 + part2.replace("__LEVEL__", level_code)
-        components.html(chess_html, height=540)
+        components.html(chess_html, height=520)
 

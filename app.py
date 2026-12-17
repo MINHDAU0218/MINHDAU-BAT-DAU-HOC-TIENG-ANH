@@ -252,123 +252,112 @@ with tab4:
             st.session_state.speak_idx = (s_idx + 1) % len(df_loc)
             st.rerun()
 with tab5:
-    st.subheader("🏮 Đấu Cờ Tướng với Máy")
+    st.subheader("♟️ Đấu Cờ Vua với Máy")
 
     SAO_CAN_DAT = 8
     sao_hien_tai = st.session_state.get("stars", 0)
 
     if sao_hien_tai < SAO_CAN_DAT:
-        st.warning(f"🔒 **Trò chơi đang khóa!** Bé cần đạt **{SAO_CAN_DAT} ⭐** để mở khóa bàn cờ tướng.")
+        st.warning(f"🔒 **Trò chơi đang khóa!** Bé cần đạt **{SAO_CAN_DAT} ⭐** để mở khóa bàn cờ vua.")
         st.progress(min(sao_hien_tai / SAO_CAN_DAT, 1.0))
         st.info(f"👉 Hiện tại bé đang có **{sao_hien_tai}/{SAO_CAN_DAT} ⭐**. Hãy quay lại các tab học tiếng Anh làm bài tập để kiếm thêm **{SAO_CAN_DAT - sao_hien_tai} ⭐** nữa nhé!")
     else:
-        st.success(f"🎉 Chúc mừng bé đã đạt **{sao_hien_tai} ⭐** và mở khóa thành công trò chơi Cờ Tướng!")
+        st.success(f"🎉 Chúc mừng bé đã đạt **{sao_hien_tai} ⭐** và mở khóa thành công trò chơi Cờ Vua!")
         cap_do = st.selectbox(
             "🎯 Chọn cấp độ thử thách cho bé:",
             ["🟢 Dễ (Làm quen)", "🟡 Trung bình (Biết ăn quân)", "🔴 Khó (Tính trước 2 nước)"],
             index=0
         )
         level_code = "easy" if "Dễ" in cap_do else ("medium" if "Trung bình" in cap_do else "hard")
-        st.info("💡 **Cách chơi:** Bé cầm quân **Đỏ** đi trước. Bấm vào quân cờ, các điểm đi được sẽ hiện chấm xanh!")
+        st.info("💡 **Cách chơi:** Bé cầm quân **Trắng** đi trước. Bấm vào quân cờ, ô đi được sẽ sáng xanh, rồi bấm vào ô muốn đi!")
 
         part1 = '''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 6px; }
-        #status { font-size: 17px; font-weight: bold; color: #2c3e50; margin-bottom: 10px; padding: 8px 16px; background: #fff3cd; border-radius: 10px; border: 2px solid #ffeeba; }
-        #wrap { position: relative; width: 414px; height: 460px; background: #f3c677; border: 4px solid #6d4c41; border-radius: 8px; user-select: none; }
-        svg { position: absolute; top: 0; left: 0; width: 414px; height: 460px; pointer-events: none; }
-        #grid { position: absolute; top: 0; left: 0; display: grid; grid-template-columns: repeat(9, 46px); grid-template-rows: repeat(10, 46px); }
-        .cell { width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; }
-        .piece { width: 38px; height: 38px; border-radius: 50%; background: #fff8e7; display: flex; justify-content: center; align-items: center; font-size: 21px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.35); border: 2px solid; }
-        .red { color: #c0392b; border-color: #c0392b; } .blk { color: #1a1a1a; border-color: #1a1a1a; }
-        .sel .piece { background: #fff176; transform: scale(1.1); }
-        .dot::after { content: ""; width: 14px; height: 14px; background: rgba(39,174,96,0.85); border-radius: 50%; position: absolute; }
-        .cap .piece { background: #ffcdd2; box-shadow: 0 0 8px #e53935; }
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 8px; }
+        #status { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 10px; padding: 8px 16px; background: #fff3cd; border-radius: 10px; border: 2px solid #ffeeba; }
+        #board { display: grid; grid-template-columns: repeat(8, 50px); grid-template-rows: repeat(8, 50px); border: 4px solid #5d4037; border-radius: 6px; user-select: none; }
+        .sq { width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; font-size: 35px; cursor: pointer; position: relative; }
+        .light { background: #f0d9b5; } .dark { background: #b58863; } .sel { background: #f6f669 !important; }
+        .dot::after { content: ""; width: 15px; height: 15px; background: rgba(46,204,113,0.85); border-radius: 50%; position: absolute; }
+        .cap { background: rgba(231,76,60,0.7) !important; }
+        .w { color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000; } .b { color: #111; }
         .btns { margin-top: 12px; display: flex; gap: 10px; }
         button { font-size: 15px; font-weight: bold; padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; color: #fff; }
         .undo { background: #e67e22; } .reset { background: #27ae60; }
         </style></head><body>
-        <div id="status">Lượt của bé (Quân Đỏ) 🔴</div>
-        <div id="wrap"><svg id="lines"></svg><div id="grid"></div></div>
+        <div id="status">Lượt của bé (Quân Trắng) ⚪</div><div id="board"></div>
         <div class="btns"><button class="undo" onclick="undo()">↩️ Đi lại</button><button class="reset" onclick="init()">🔄 Ván mới</button></div>
         <script>'''
         part2 = '''
         const LEVEL = "__LEVEL__";
-        const names = {R:'俥',N:'傌',B:'相',A:'仕',K:'帥',C:'炮',P:'兵',r:'車',n:'馬',b:'象',a:'士',k:'將',c:'砲',p:'卒'};
-        const val = {p:10,a:20,b:20,n:45,c:50,r:90,k:9000};
-        let bd = [], hist = [], turn = 'r', sel = null, moves = [], over = false;
-        function drawLines() {
-            let s = '';
-            for (let r=0; r<10; r++) s += `<line x1="23" y1="${23+r*46}" x2="391" y2="${23+r*46}" stroke="#5d4037" stroke-width="1.5"/>`;
-            for (let c=0; c<9; c++) {
-                if (c===0 || c===8) s += `<line x1="${23+c*46}" y1="23" x2="${23+c*46}" y2="437" stroke="#5d4037" stroke-width="1.5"/>`;
-                else { s += `<line x1="${23+c*46}" y1="23" x2="${23+c*46}" y2="207" stroke="#5d4037" stroke-width="1.5"/><line x1="${23+c*46}" y1="253" x2="${23+c*46}" y2="437" stroke="#5d4037" stroke-width="1.5"/>`; }
-            }
-            s += `<line x1="161" y1="23" x2="253" y2="115" stroke="#5d4037" stroke-width="1.5"/><line x1="253" y1="23" x2="161" y2="115" stroke="#5d4037" stroke-width="1.5"/><line x1="161" y1="345" x2="253" y2="437" stroke="#5d4037" stroke-width="1.5"/><line x1="253" y1="345" x2="161" y2="437" stroke="#5d4037" stroke-width="1.5"/><text x="115" y="236" font-size="18" fill="#6d4c41" font-weight="bold">SỞ HÀ</text><text x="245" y="236" font-size="18" fill="#6d4c41" font-weight="bold">HÁN GIỚI</text>`;
-            document.getElementById('lines').innerHTML = s;
-        }
+        const sym = {P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
+        const val = {p:10,n:30,b:30,r:50,q:90,k:900};
+        let bd = [], hist = [], turn = 'w', sel = null, moves = [], over = false;
         function init() {
-            bd = ['rnbakabnr'.split(''),'.........'.split(''),'.c.....c.'.split(''),'p.p.p.p.p'.split(''),'.........'.split(''),'.........'.split(''),'P.P.P.P.P'.split(''),'.C.....C.'.split(''),'.........'.split(''),'RNBAKABNR'.split('')];
-            hist = []; turn = 'r'; sel = null; moves = []; over = false;
-            document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴"; draw();
+            bd = ['rnbqkbnr'.split(''),'pppppppp'.split(''),'........'.split(''),'........'.split(''),'........'.split(''),'........'.split(''),'PPPPPPPP'.split(''),'RNBQKBNR'.split('')];
+            hist = []; turn = 'w'; sel = null; moves = []; over = false;
+            document.getElementById('status').textContent = "Lượt của bé (Quân Trắng) ⚪"; draw();
         }
-        const isR = p => p !== '.' && p === p.toUpperCase(), isB = p => p !== '.' && p === p.toLowerCase(), ok = (r, c) => r >= 0 && r < 10 && c >= 0 && c < 9;
+        const isW = p => p !== '.' && p === p.toUpperCase(), isB = p => p !== '.' && p === p.toLowerCase(), ok = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
         function getMovesB(b, r, c) {
             const p = b[r][c]; if (p === '.') return [];
-            const res = [], red = isR(p), t = p.toLowerCase(), en = x => x !== '.' && (red ? isB(x) : isR(x)), fr = x => x !== '.' && (red ? isR(x) : isB(x));
-            const add = (nr, nc) => { if (ok(nr, nc) && !fr(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]!=='.'?b[nr][nc]:null}); };
-            if (t === 'r' || t === 'c') {
-                [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc]) => {
-                    let nr = r+dr, nc = c+dc, jumped = false;
-                    while (ok(nr, nc)) {
-                        if (b[nr][nc] === '.') { if (!jumped) res.push({r:nr, c:nc, cap:null}); }
-                        else if (t === 'r') { if (en(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]}); break; }
-                        else { if (!jumped) jumped = true; else { if (en(b[nr][nc])) res.push({r:nr, c:nc, cap:b[nr][nc]}); break; } }
-                        nr += dr; nc += dc;
-                    }
+            const res = [], w = isW(p), t = p.toLowerCase(), en = x => x !== '.' && (w ? isB(x) : isW(x)), fr = x => x !== '.' && (w ? isW(x) : isB(x));
+            if (t === 'p') {
+                const d = w ? -1 : 1, sr = w ? 6 : 1;
+                if (ok(r+d, c) && b[r+d][c] === '.') { res.push({r:r+d, c:c}); if (r === sr && b[r+2*d][c] === '.') res.push({r:r+2*d, c:c}); }
+                [-1, 1].forEach(dc => { if (ok(r+d, c+dc) && en(b[r+d][c+dc])) res.push({r:r+d, c:c+dc, cap:b[r+d][c+dc]}); });
+            } else if (t === 'n') {
+                [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc]) => { if (ok(r+dr, c+dc) && !fr(b[r+dr][c+dc])) res.push({r:r+dr, c:c+dc, cap:b[r+dr][c+dc] !== '.' ? b[r+dr][c+dc] : null}); });
+            } else if (t === 'k') {
+                for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) if ((dr||dc) && ok(r+dr, c+dc) && !fr(b[r+dr][c+dc])) res.push({r:r+dr, c:c+dc, cap:b[r+dr][c+dc] !== '.' ? b[r+dr][c+dc] : null});
+            } else {
+                const dirs = [];
+                if (t==='r'||t==='q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+                if (t==='b'||t==='q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+                dirs.forEach(([dr,dc]) => {
+                    let nr = r+dr, nc = c+dc;
+                    while (ok(nr, nc)) { if (fr(b[nr][nc])) break; res.push({r:nr, c:nc, cap:b[nr][nc] !== '.' ? b[nr][nc] : null}); if (en(b[nr][nc])) break; nr += dr; nc += dc; }
                 });
-            } else if (t === 'n') { [[-2,-1,-1,0],[-2,1,-1,0],[2,-1,1,0],[2,1,1,0],[-1,-2,0,-1],[1,-2,0,-1],[-1,2,0,1],[1,2,0,1]].forEach(([dr,dc,lr,lc]) => { if (ok(r+dr, c+dc) && b[r+lr][c+lc] === '.') add(r+dr, c+dc); }); }
-            else if (t === 'b') { [[-2,-2,-1,-1],[-2,2,-1,1],[2,-2,1,-1],[2,2,1,1]].forEach(([dr,dc,er,ec]) => { const nr = r+dr, nc = c+dc; if (ok(nr, nc) && (red ? nr >= 5 : nr <= 4) && b[r+er][c+ec] === '.') add(nr, nc); }); }
-            else if (t === 'a') { [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([dr,dc]) => { const nr = r+dr, nc = c+dc; if (nc>=3 && nc<=5 && (red ? (nr>=7 && nr<=9) : (nr>=0 && nr<=2))) add(nr, nc); }); }
-            else if (t === 'k') { [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc]) => { const nr = r+dr, nc = c+dc; if (nc>=3 && nc<=5 && (red ? (nr>=7 && nr<=9) : (nr>=0 && nr<=2))) add(nr, nc); }); }
-            else if (t === 'p') { const d = red ? -1 : 1; add(r+d, c); if (red ? r <= 4 : r >= 5) { add(r, c-1); add(r, c+1); } }
+            }
             return res;
         }
-        function evalB(b) { let s = 0; for (let r=0; r<10; r++) for (let c=0; c<9; c++) if (b[r][c] !== '.') s += isB(b[r][c]) ? val[b[r][c].toLowerCase()] : -val[b[r][c].toLowerCase()]; return s; }
-        function simB(b, m) { const nb = b.map(r => [...r]); nb[m.tr][m.tc] = nb[m.fr][m.fc]; nb[m.fr][m.fc] = '.'; return nb; }
-        function allMovesB(b, blk) { const all = []; for (let r=0; r<10; r++) for (let c=0; c<9; c++) if (blk ? isB(b[r][c]) : isR(b[r][c])) getMovesB(b, r, c).forEach(m => all.push({fr:r, fc:c, tr:m.r, tc:m.c, cap:m.cap})); return all; }
+        function evalB(b) { let s = 0; for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (b[r][c] !== '.') s += isB(b[r][c]) ? val[b[r][c].toLowerCase()] : -val[b[r][c].toLowerCase()]; return s; }
+        function simB(b, m) { const nb = b.map(r => [...r]); let p = nb[m.fr][m.fc]; if (p === 'P' && m.tr === 0) p = 'Q'; if (p === 'p' && m.tr === 7) p = 'q'; nb[m.tr][m.tc] = p; nb[m.fr][m.fc] = '.'; return nb; }
+        function allMovesB(b, blk) { const all = []; for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (blk ? isB(b[r][c]) : isW(b[r][c])) getMovesB(b, r, c).forEach(m => all.push({fr:r, fc:c, tr:m.r, tc:m.c, cap:m.cap})); return all; }
         function draw() {
-            const g = document.getElementById('grid'); g.innerHTML = '';
-            for (let r=0; r<10; r++) for (let c=0; c<9; c++) {
-                const d = document.createElement('div'); d.className = 'cell';
+            const el = document.getElementById('board'); el.innerHTML = '';
+            for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
+                const d = document.createElement('div'); d.className = 'sq ' + ((r+c)%2===0 ? 'light' : 'dark');
                 if (sel && sel.r===r && sel.c===c) d.classList.add('sel');
                 const m = moves.find(x => x.r===r && x.c===c); if (m) d.classList.add(m.cap ? 'cap' : 'dot');
-                const p = bd[r][c]; if (p !== '.') { const sp = document.createElement('div'); sp.className = 'piece ' + (isR(p) ? 'red' : 'blk'); sp.textContent = names[p]; d.appendChild(sp); }
-                d.onclick = () => clickSq(r, c); g.appendChild(d);
+                const p = bd[r][c]; if (p !== '.') { const s = document.createElement('span'); s.textContent = sym[p]; s.className = isW(p) ? 'w' : 'b'; d.appendChild(s); }
+                d.onclick = () => clickSq(r, c); el.appendChild(d);
             }
         }
         function step(fr, fc, tr, tc) {
-            hist.push(bd.map(r => [...r])); const cap = bd[tr][tc]; bd[tr][tc] = bd[fr][fc]; bd[fr][fc] = '.';
+            hist.push(bd.map(r => [...r])); let p = bd[fr][fc]; const cap = bd[tr][tc];
+            if (p === 'P' && tr === 0) p = 'Q'; if (p === 'p' && tr === 7) p = 'q';
+            bd[tr][tc] = p; bd[fr][fc] = '.';
             if (cap === 'k') { over = true; document.getElementById('status').textContent = "🎉 HOAN HÔ! Bé đã thắng Máy rồi! 🏆"; }
-            if (cap === 'K') { over = true; document.getElementById('status').textContent = "😅 Máy bắt mất Tướng rồi! Bấm Ván mới nhé!"; }
+            if (cap === 'K') { over = true; document.getElementById('status').textContent = "😅 Máy bắt mất Vua rồi! Bấm Ván mới nhé!"; }
         }
         function clickSq(r, c) {
-            if (over || turn !== 'r') return;
+            if (over || turn !== 'w') return;
             const m = moves.find(x => x.r===r && x.c===c);
             if (m) { step(sel.r, sel.c, r, c); sel = null; moves = []; draw(); if (!over) { turn = 'b'; document.getElementById('status').textContent = "🤖 Máy đang suy nghĩ..."; setTimeout(ai, 350); } return; }
-            if (isR(bd[r][c])) { sel = {r, c}; moves = getMovesB(bd, r, c); } else { sel = null; moves = []; } draw();
+            if (isW(bd[r][c])) { sel = {r, c}; moves = getMovesB(bd, r, c); } else { sel = null; moves = []; } draw();
         }
         function ai() {
             if (over) return; const all = allMovesB(bd, true); if (!all.length) { over = true; document.getElementById('status').textContent = "🎉 Bé thắng rồi!"; return; }
             let ch = all[Math.floor(Math.random() * all.length)];
             if (LEVEL === "easy") { const caps = all.filter(x => x.cap); if (caps.length && Math.random() < 0.35) ch = caps.sort((a,b) => val[b.cap.toLowerCase()] - val[a.cap.toLowerCase()])[0]; }
             else if (LEVEL === "medium") { let best = -99999; all.sort(() => Math.random() - 0.5); for (let m of all) { const sc = evalB(simB(bd, m)); if (sc > best) { best = sc; ch = m; } } }
-            else { let best = -99999; all.sort(() => Math.random() - 0.5); for (let m of all) { const nb = simB(bd, m), rm = allMovesB(nb, false); let worst = 99999; for (let r of rm) { const sc = evalB(simB(nb, r)); if (sc < worst) worst = sc; } if (worst > best) { best = worst; ch = m; } } }
-            step(ch.fr, ch.fc, ch.tr, ch.tc); if (!over) { turn = 'r'; document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴"; } draw();
+            else { let best = -99999; all.sort(() => Math.random() - 0.5); for (let m of all) { const nb = simB(bd, m), wm = allMovesB(nb, false); let worst = 99999; for (let w of wm) { const sc = evalB(simB(nb, w)); if (sc < worst) worst = sc; } if (worst > best) { best = worst; ch = m; } } }
+            step(ch.fr, ch.fc, ch.tr, ch.tc); if (!over) { turn = 'w'; document.getElementById('status').textContent = "Lượt của bé (Quân Trắng) ⚪"; } draw();
         }
-        function undo() { if (turn === 'r' && hist.length >= 2) { hist.pop(); bd = hist.pop(); sel = null; moves = []; over = false; document.getElementById('status').textContent = "Lượt của bé (Quân Đỏ) 🔴"; draw(); } }
-        drawLines(); init();
+        function undo() { if (turn === 'w' && hist.length >= 2) { hist.pop(); bd = hist.pop(); sel = null; moves = []; over = false; document.getElementById('status').textContent = "Lượt của bé (Quân Trắng) ⚪"; draw(); } }
+        init();
         </script></body></html>'''
 
-        xiangqi_html = part1 + part2.replace("__LEVEL__", level_code)
-        components.html(xiangqi_html, height=580)
+        chess_html = part1 + part2.replace("__LEVEL__", level_code)
+        components.html(chess_html, height=540)
 

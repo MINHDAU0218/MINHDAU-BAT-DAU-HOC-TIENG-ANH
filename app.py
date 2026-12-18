@@ -114,7 +114,7 @@ ma_giong = ds_giong_doc[ten_giong]
 df_loc = df if chu_de_chon == "Tất cả" else df[df["Chu_de"] == chu_de_chon]
 df_loc = df_loc.reset_index(drop=True)
 
-tab1, tab2, tab3,tab4,tab5 = st.tabs(["🃏 1. Học Thẻ Từ", "🎧 2. Nghe & Chọn Hình", "🧩 3. Ghép Chữ Vui", "🎤 4. Bé Tập Nói","♟️ Cờ vua giải trí"])
+tab1, tab2, tab3,tab4,tab5,tab6 = st.tabs(["🃏 1. Học Thẻ Từ", "🎧 2. Nghe & Chọn Hình", "🧩 3. Ghép Chữ Vui", "🎤 4. Bé Tập Nói","♟️ Cờ vua giải trí","🎯 Đuổi hình bắt chữ"])
 
 # --- TAB 1: FLASHCARD NGHE ĐỌC ---
 with tab1:
@@ -374,4 +374,128 @@ with tab5:
 
         chess_html = part1 + part2.replace("__LEVEL__", level_code)
         components.html(chess_html, height=520)
+with tab6:
+    st.markdown("### 🎯 Đuổi Hình Bắt Chữ Tiếng Anh")
+    st.caption("Bé hãy nhìn hình ghép lại thành từ tiếng Anh đúng để nhận **+1 sao** nhé!")
+
+    # Danh sách câu đố tiếng Anh cho bé
+    dhbc_puzzles = [
+        {"emojis": "☀️ + 🌸", "answer": "SUNFLOWER", "meaning": "Hoa hướng dương", "hint": "Loài hoa màu vàng luôn hướng về mặt trời"},
+        {"emojis": "🧈 + 🪰", "answer": "BUTTERFLY", "meaning": "Con bướm", "hint": "Con vật có đôi cánh sặc sỡ biết bay"},
+        {"emojis": "🌧️ + 🎀", "answer": "RAINBOW", "meaning": "Cầu vồng", "hint": "Xuất hiện trên trời sau cơn mưa với 7 màu"},
+        {"emojis": "🔥 + 🐕", "answer": "HOTDOG", "meaning": "Bánh mì xúc xích", "hint": "Món ăn nhanh rất ngon có xúc xích ở giữa"},
+        {"emojis": "❄️ + 👨", "answer": "SNOWMAN", "meaning": "Người tuyết", "hint": "Nhân vật được đắp bằng tuyết vào mùa đông"},
+        {"emojis": "⭐ + 🐟", "answer": "STARFISH", "meaning": "Con sao biển", "hint": "Sinh vật sống dưới biển có hình ngôi sao 5 cánh"},
+        {"emojis": "🌙 + 💡", "answer": "MOONLIGHT", "meaning": "Ánh trăng", "hint": "Ánh sáng dịu nhẹ từ mặt trăng vào ban đêm"},
+        {"emojis": "🏀 + 🥅", "answer": "BASKETBALL", "meaning": "Bóng rổ", "hint": "Môn thể thao ném quả bóng cam vào rổ"},
+        {"emojis": "🐝 + 🏠", "answer": "BEEHIVE", "meaning": "Tổ ong", "hint": "Ngôi nhà nơi những chú ong làm mật ngọt"},
+        {"emojis": "🍉 + 💧", "answer": "WATERMELON", "meaning": "Quả dưa hấu", "hint": "Quả vỏ xanh ruột đỏ mọng nước mùa hè"},
+        {"emojis": "🦷 + 🖌️", "answer": "TOOTHBRUSH", "meaning": "Bàn chải đánh răng", "hint": "Đồ vật bé dùng đánh răng mỗi sáng và tối"},
+        {"emojis": "컵 (CỐC) + 🎂", "answer": "CUPCAKE", "meaning": "Bánh kem nhỏ", "hint": "Chiếc bánh ngọt xinh xắn đựng trong cốc giấy"}
+    ]
+
+    # Khởi tạo trạng thái riêng cho tab6
+    if "stars" not in st.session_state:
+        st.session_state.stars = 0
+    if "t6_idx" not in st.session_state:
+        st.session_state.t6_idx = 0
+    if "t6_picked" not in st.session_state:
+        st.session_state.t6_picked = []  # Lưu danh sách vị trí nút chữ cái đã bấm
+    if "t6_solved" not in st.session_state:
+        st.session_state.t6_solved = False
+
+    # Lấy câu hỏi hiện tại
+    q_data = dhbc_puzzles[st.session_state.t6_idx % len(dhbc_puzzles)]
+    target_word = q_data["answer"]
+
+    # Tạo danh sách chữ cái xáo trộn cố định cho câu hiện tại
+    rng = random.Random(st.session_state.t6_idx + 100)
+    shuffled_chars = list(target_word)
+    rng.shuffle(shuffled_chars)
+
+    # Hiển thị khung hình ảnh Emoji
+    st.markdown(
+        f"""
+        <div style="
+            background-color: rgba(255, 250, 230, 0.95);
+            border: 3px solid #FFA726;
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        ">
+            <div style="font-size: 68px; letter-spacing: 8px;">{q_data['emojis']}</div>
+            <div style="font-size: 17px; color: #444; margin-top: 10px;">
+                💡 <b>Gợi ý:</b> {q_data['hint']} ({len(target_word)} chữ cái)
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Hiển thị các ô chữ đáp án bé đang ghép
+    current_word = "".join([shuffled_chars[i] for i in st.session_state.t6_picked])
+    display_boxes = []
+    for i in range(len(target_word)):
+        if i < len(current_word):
+            display_boxes.append(f"<span style='display:inline-block; width:38px; height:42px; line-height:42px; margin:3px; background:#4CAF50; color:white; font-weight:bold; font-size:22px; border-radius:8px;'>{current_word[i]}</span>")
+        else:
+            display_boxes.append("<span style='display:inline-block; width:38px; height:42px; line-height:42px; margin:3px; background:#EEEEEE; color:#999; font-weight:bold; font-size:22px; border-radius:8px; border:1px dashed #999;'>_</span>")
+
+    st.markdown(f"<div style='text-align:center; margin: 15px 0;'>{''.join(display_boxes)}</div>", unsafe_allow_html=True)
+
+    # Bàn phím các chữ cái để bé bấm chọn
+    if not st.session_state.t6_solved:
+        cols = st.columns(len(shuffled_chars))
+        for idx, char in enumerate(shuffled_chars):
+            with cols[idx]:
+                is_used = idx in st.session_state.t6_picked
+                if st.button(
+                    char,
+                    key=f"t6_btn_{st.session_state.t6_idx}_{idx}",
+                    disabled=is_used,
+                    use_container_width=True
+                ):
+                    st.session_state.t6_picked.append(idx)
+                    st.rerun()
+
+        # Hàng nút Xóa bớt chữ / Làm lại từ đầu / Bỏ qua câu
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            if st.button("⬅️ Xóa 1 chữ", key="t6_backspace", use_container_width=True, disabled=len(st.session_state.t6_picked) == 0):
+                st.session_state.t6_picked.pop()
+                st.rerun()
+        with c2:
+            if st.button("🔄 Xếp lại từ đầu", key="t6_reset", use_container_width=True, disabled=len(st.session_state.t6_picked) == 0):
+                st.session_state.t6_picked = []
+                st.rerun()
+        with c3:
+            if st.button("⏭️ Đổi câu khác", key="t6_skip", use_container_width=True):
+                st.session_state.t6_idx += 1
+                st.session_state.t6_picked = []
+                st.session_state.t6_solved = False
+                st.rerun()
+
+    # Kiểm tra tự động ngay khi bé bấm đủ số lượng chữ cái
+    if len(current_word) == len(target_word):
+        if current_word == target_word:
+            if not st.session_state.t6_solved:
+                st.session_state.stars += 1
+                st.session_state.t6_solved = True
+                st.balloons()
+            st.success(f"🎉 GIỎI QUÁ! Đáp án là **{target_word}** ({q_data['meaning']}) — Bé nhận được **+1 sao** (Tổng: ⭐ {st.session_state.stars})")
+            
+            # Gọi hàm phát âm có sẵn trong app.py của bạn (nếu hàm tên khác bạn đổi tên ở đây)
+            try:
+                speak_text(target_word) 
+            except NameError:
+                pass
+
+            if st.button("➡️ Câu tiếp theo", key="t6_next", type="primary", use_container_width=True):
+                st.session_state.t6_idx += 1
+                st.session_state.t6_picked = []
+                st.session_state.t6_solved = False
+                st.rerun()
+        else:
+            st.error("❌ Chưa đúng rồi! Bé bấm **Xóa 1 chữ** hoặc **Xếp lại từ đầu** để thử lại nhé.")
 
